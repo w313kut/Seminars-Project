@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "889671251501",
+    "project_id": "university-seminars-wasit",
+    "storage_bucket": "university-seminars-wasit.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:889671251501:android:bd80fe7d1d4919af73aaa4",
+        "android_client_info": {
+          "package_name": "iq.edu.uowasit.seminars"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbLpfUa0qfH12Cbc6I3ZE3Uq3o10XDM6Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

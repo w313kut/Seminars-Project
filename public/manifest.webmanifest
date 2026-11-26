@@ -1,0 +1,18 @@
+{
+  "name": "Seminars",
+  "short_name": "Seminars",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f0f2f5",
+  "theme_color": "#4361ee",
+  "icons": [
+    {
+      "src": "./seminars-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

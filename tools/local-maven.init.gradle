@@ -1,0 +1,12 @@
+allprojects {
+    buildscript {
+        repositories {
+            maven { url 'http://127.0.0.1:4873/google'; allowInsecureProtocol = true }
+            maven { url 'http://127.0.0.1:4873/central'; allowInsecureProtocol = true }
+        }
+    }
+    repositories {
+        maven { url 'http://127.0.0.1:4873/google'; allowInsecureProtocol = true }
+        maven { url 'http://127.0.0.1:4873/central'; allowInsecureProtocol = true }
+    }
+}

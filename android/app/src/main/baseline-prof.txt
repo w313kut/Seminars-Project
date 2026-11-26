@@ -1,0 +1,4 @@
+HSPLiq/edu/uowasit/seminars/MainActivity;
+HSPLcom/getcapacitor/BridgeActivity;
+HSPLcom/getcapacitor/Bridge;
+HSPLcom/getcapacitor/Plugin;

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Seminars</string>
+    <string name="title_activity_main">Seminars</string>
+    <string name="package_name">iq.edu.uowasit.seminars</string>
+    <string name="custom_url_scheme">iq.edu.uowasit.seminars</string>
+</resources>

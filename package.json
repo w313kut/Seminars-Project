@@ -1,0 +1,59 @@
+{
+  "name": "university-seminars-production",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite --configLoader runner",
+    "build": "vite build --configLoader runner",
+    "preview": "vite preview --configLoader runner",
+    "cap:sync": "npm run build && npx cap sync android",
+    "android": "npm run cap:sync && npx cap open android",
+    "ios:sync": "npm run build && npx cap sync ios",
+    "electron:start": "electron .",
+    "electron:dir": "npm run build && electron-builder --win dir",
+    "electron:portable": "npm run build && electron-builder --win portable",
+    "electron:pack": "npm run build && electron-builder --win dir"
+  },
+  "build": {
+    "appId": "iq.edu.uowasit.seminars",
+    "productName": "University Seminars",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "public/**/*"
+    ],
+    "win": {
+      "target": [
+        "dir",
+        "portable"
+      ],
+      "icon": "public/seminars-icon.png"
+    }
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/app": "^7.1.0",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/filesystem": "^7.1.8",
+    "@capacitor/haptics": "^7.0.2",
+    "@capacitor/ios": "^7.6.11",
+    "@capacitor/push-notifications": "^7.0.7",
+    "@capacitor/status-bar": "^7.0.3",
+    "@fontsource/tajawal": "^5.3.0",
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "@supabase/supabase-js": "^2.58.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.7"
+  }
+}

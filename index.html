@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4361ee">
+    <meta name="description" content="نظام إدارة الندوات - جامعة واسط">
+    
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./seminars-icon.png">
+
+    <title>Seminars</title>
+    
+    <link rel="preload" href="./fonts/tajawal-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="./fonts/tajawal-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="./fonts/fa-solid-subset.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./tajawal-local.css">
+    <link rel="stylesheet" href="./fontawesome-subset.css">
+    
+    <!-- Heavy optional libraries are loaded only when their feature is opened. -->
+
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3; --secondary: #7209b7;
+            --success: #4cc9f0; --danger: #f72585; --bg: #f0f2f5;
+            --surface: #ffffff; --text: #2b2d42; --text-light: #8d99ae;
+            --vip: #10b981; --reserved: #ef476f;
+            --aisle: #6c757d;
+            --font-main: 'Tajawal', sans-serif;
+            --border-color: #ddd;
+        }
+
+        body.dark-mode {
+            --primary: #5c7cfa;
+            --primary-dark: #4263eb;
+            --bg: #121212; --surface: #1e1e1e; --text: #e0e0e0; --text-light: #b0b0b0;
+            --border-color: #333;
+        }
+        body.dark-mode .seat:not(.reserved):not(.vip-locked) { background: #2c2c2c; border-color: #444; color: #fff; }
+        body.dark-mode .seat:hover:not(.reserved):not(.vip-locked) { background: var(--primary); }
+        body.dark-mode .description-text { background: #2a2a2a; color: #eee; border-right-color: #ffd43b; }
+        body.dark-mode .dash-list-item { background: #252525; }
+        body.dark-mode .dash-list-item:hover { background: #333; }
+        body.dark-mode .input-field, body.dark-mode .modern-input, body.dark-mode #new-admin-role { background: #2c2c2c !important; border-color: #444; color: white; }
+        body.dark-mode .data-table th { background: #252525; color: #ccc; border-bottom-color: #444; }
+        body.dark-mode .data-table td { border-bottom-color: #333; }
+        body.dark-mode .data-table tr:hover td { background: #2a2a2a; }
+        body.dark-mode .account-item { background: #2c2c2c; border-color: #444; }
+        body.dark-mode .account-item:hover { background: #333; }
+
+        .scanned-highlight { border: 3px solid #007bff !important; box-shadow: 0 0 15px #007bff !important; transform: scale(1.1); z-index: 20; position: relative; }
+        .scanned-highlight::after { content:''; position:absolute; inset:-3px; border-radius:inherit; pointer-events:none; box-shadow:0 0 0 10px rgba(0,123,255,.7); animation:pulse-blue 1s infinite; will-change:transform,opacity; }
+        @keyframes pulse-blue { 0% { transform: scale(.82); opacity: .7; } 70%, 100% { transform: scale(1); opacity: 0; } }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.2); opacity: 0.7; } 100% { transform: scale(1); opacity: 1; } }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body.document-hidden *, body.document-hidden *::before, body.document-hidden *::after { animation-play-state: paused !important; }
+        body { font-family: var(--font-main); background-color: var(--bg); color: var(--text); overflow-x: hidden; min-height: 100vh; transition: background-color 0.3s, color 0.3s; }
+        .hidden { display: none !important; }
+
+        .btn { padding: 10px 20px; border-radius: 12px; border: none; cursor: pointer; font-family: inherit; font-weight: bold; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+        .btn-outline { border: 2px solid var(--primary); color: var(--primary); background: transparent; }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-danger { background: linear-gradient(135deg, #ff5e62, #ff9966); color: white; } 
+        .btn-danger-solid { background: var(--danger); color: white; }
+        
+        .delete-btn-pro { width: 36px; height: 36px; border-radius: 10px; border: none; background: #fee2e2; color: #dc2626; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+        .delete-btn-pro:hover { background: #dc2626; color: white; transform: scale(1.1); box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3); }
+        .edit-btn-pro { width: 36px; height: 36px; border-radius: 10px; border: none; background: #dbeafe; color: #2563eb; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+        .edit-btn-pro:hover { background: #2563eb; color: white; transform: scale(1.1); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+
+        .cancel-booking-btn { padding: 10px 18px; border-radius: 12px; border: 2px solid #fecaca; background: linear-gradient(135deg, #fef2f2, #fee2e2); color: #dc2626; cursor: pointer; transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; }
+        .cancel-booking-btn:hover { background: linear-gradient(135deg, #dc2626, #b91c1c); border-color: #dc2626; color: white; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35); }
+        .cancel-booking-btn i { font-size: 1rem; }
+
+        .btn-success { background: var(--vip); color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-info { background: #3498db; color: white; }
+        .btn-dark { background: #2c3e50; color: white; }
+        .btn-sm { padding: 6px 12px; font-size: 0.85rem; border-radius: 8px; }
+        .full-width { width: 100%; }
+        .mt-2 { margin-top: 10px; }
+
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 0.9rem; color: var(--text-light); }
+        .input-field { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; transition: 0.3s; }
+        .input-field:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1); }
+        
+        /* Drop Zone for attachments */
+        .drop-zone-pro { border: 2px dashed #d1d5db; border-radius: 16px; padding: 25px 20px; text-align: center; background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%); transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease; cursor: pointer; position: relative; overflow: hidden; }
+        .drop-zone-pro::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(59,130,246,0.05) 0%, rgba(236,72,153,0.05) 100%); opacity: 0; transition: opacity 0.3s; }
+        .drop-zone-pro:hover::before, .drop-zone-pro.dragover::before { opacity: 1; }
+        .drop-zone-pro:hover, .drop-zone-pro.dragover { border-color: #3b82f6; border-style: solid; transform: scale(1.01); box-shadow: 0 8px 25px rgba(59,130,246,0.15); }
+        .drop-zone-pro.dragover { background: linear-gradient(135deg, #eff6ff 0%, #fdf2f8 100%); }
+        .drop-zone-pro-icon { width: 60px; height: 60px; background: linear-gradient(135deg, #3b82f6, #ec4899); border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; transition: transform 0.3s; }
+        .drop-zone-pro:hover .drop-zone-pro-icon, .drop-zone-pro.dragover .drop-zone-pro-icon { transform: scale(1.1) rotate(5deg); }
+        .drop-zone-pro-text { color: #374151; font-weight: 600; font-size: 1rem; margin-bottom: 8px; }
+        .drop-zone-pro-or { color: #9ca3af; font-size: 0.85rem; margin: 10px 0; position: relative; }
+        .drop-zone-pro-or::before, .drop-zone-pro-or::after { content: ''; position: absolute; top: 50%; width: 60px; height: 1px; background: #e5e7eb; }
+        .drop-zone-pro-or::before { right: calc(50% + 20px); }
+        .drop-zone-pro-or::after { left: calc(50% + 20px); }
+        .drop-zone-pro-input { width: 100%; max-width: 300px; padding: 12px 15px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 0.95rem; text-align: center; transition: border-color 0.3s, box-shadow 0.3s; background: white; }
+        .drop-zone-pro-input:focus { border-color: #3b82f6; outline: none; box-shadow: 0 0 0 4px rgba(59,130,246,0.1); }
+        .drop-zone-pro-hint { margin-top: 12px; color: #9ca3af; font-size: 0.8rem; }
+        .drop-zone-pro-hint i { margin-left: 5px; }
+        .drop-zone-pro.has-link { border-color: #10b981; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); }
+        .drop-zone-pro.has-link .drop-zone-pro-icon { background: linear-gradient(135deg, #10b981, #059669); }
+
+        body.dark-mode .edit-btn-pro { background: #1e3a5f; color: #60a5fa; }
+        body.dark-mode .edit-btn-pro:hover { background: #2563eb; color: white; }
+
+        /* Dashboard Styles */
+        .dashboard-container { display: grid; gap: 25px; animation: fadeIn 0.5s ease; }
+        .dashboard-header { display: flex; justify-content: space-between; align-items: center; background: var(--surface); padding: 20px 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.03); margin-bottom: 10px; }
+        .dash-grid-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+        .dash-card { background: var(--surface); border-radius: 20px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: transform 0.3s ease, box-shadow 0.3s ease; position: relative; overflow: hidden; border-top: 5px solid transparent; }
+        .dash-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.1); }
+        .dash-card.purple-top { border-top-color: var(--secondary); }
+        .dash-card.blue-top { border-top-color: var(--primary); }
+        .dash-card.green-top { border-top-color: var(--vip); }
+        .dash-title { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .dash-icon-bg { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .dash-list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; margin-bottom: 8px; background: #f8f9fa; border-radius: 10px; border-right: 3px solid transparent; transition: 0.2s; }
+        .dash-list-item:hover { background: #f1f5f9; border-right-color: var(--primary); }
+        .table-container { background: var(--surface); border-radius: 20px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); overflow-x: auto; }
+        .data-table { width: 100%; border-collapse: separate; border-spacing: 0; width: 100%; table-layout: auto; }
+        .data-table th { background: linear-gradient(90deg, #f8f9fa, #fff); color: var(--text-light); font-weight: 800; padding: 18px 15px; text-align: right; border-bottom: 2px solid #eee; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; white-space: nowrap; }
+        .data-table td { padding: 15px; border-bottom: 1px solid #f0f0f0; transition: background 0.2s; vertical-align: middle; }
+        .data-table tr:hover td { background: #fbfbfb; }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table td:nth-child(5) { min-width: 180px; }
+        .badge-seminar { background: linear-gradient(135deg, #e0e7ff, #c7d2fe); color: var(--primary-dark); padding: 8px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: bold; display: inline-block; max-width: 200px; white-space: normal; word-wrap: break-word; line-height: 1.4; text-align: center; }
+
+        #loader { position: fixed; inset: 0; background: rgba(255,255,255,0.9); z-index: 9999; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .spinner { width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #toast-container { position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%; transform:translateX(-50%); z-index: 10000; display: flex; flex-direction: column; align-items:center; gap: 8px; width: min(430px, calc(100vw - 24px)); pointer-events: none; }
+        .toast { --toast-color:#4361ee; position: relative; padding: 10px 14px 12px; border-radius: 999px; color: var(--text); background: rgba(255,255,255,.98); border: 1px solid rgba(15,23,42,.08); box-shadow: 0 12px 32px rgba(15,23,42,.16); display: grid; grid-template-columns: 36px 1fr 26px; align-items: center; gap: 9px; animation: toastIn .32s cubic-bezier(.2,.9,.25,1.15); overflow: hidden; pointer-events: auto; text-align: right; backdrop-filter: blur(16px); min-width:240px; max-width:100%; }
+        .toast.success { --toast-color:#10b981; } .toast.error { --toast-color:#ef476f; } .toast.warning { --toast-color:#f59e0b; }
+        .toast-icon { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: white; background: var(--toast-color); font-size: 14px; box-shadow: 0 5px 12px rgba(15,23,42,.14); }
+        .toast-copy { display:flex; flex-direction:column; gap:1px; min-width:0; } .toast-copy strong { font-size:.83rem; } .toast-copy span { color:var(--text-light); font-size:.76rem; line-height:1.35; overflow-wrap:anywhere; }
+        .toast-close { border:0; background:#f1f5f9; color:#64748b; width:28px; height:28px; border-radius:50%; cursor:pointer; }
+        .toast-progress { position:absolute; bottom:0; right:8%; height:3px; width:84%; background:var(--toast-color); animation:toastProgress 2s linear forwards; }
+        .toast.leaving { animation:toastOut .25s ease forwards; }
+        body.dark-mode .toast { background:rgba(30,30,35,.97); border-color:#3f3f46; } body.dark-mode .toast-close { background:#35353b; color:#ddd; }
+        @keyframes toastIn { from { transform: translateY(-18px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+        @keyframes toastOut { to { transform:translateY(-12px) scale(.96); opacity:0; } }
+        @keyframes toastProgress { from { width:100%; } to { width:0; } }
+
+        .view-section { padding: 20px; max-width: 1200px; margin: 0 auto; animation: fadeIn 0.5s ease; }
+        @media (max-width: 768px) {
+            /* Keep scrolling and taps light on Android GPUs. */
+            body, .view-section, .dashboard-container { animation: none !important; }
+            .modal, #loader, .toast, .landing-buttons .btn-browse, .att-seminars-popover,
+            [style*="backdrop-filter: blur(10px)"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+            .dash-card, .seminar-card, .details-card, .hall-wrapper, .hall-header { box-shadow: 0 4px 14px rgba(30,41,59,.07); }
+            .seminar-icon-lg, .ticket-header-gradient::before { animation: none !important; }
+            .seat { transition: background-color .12s, color .12s, border-color .12s; }
+            .admin-item-pro { padding:9px 8px; gap:7px; }
+            .admin-item-pro .scanner-avatar { width:34px; height:34px; flex:0 0 34px; }
+            .admin-item-pro .edit-btn-pro, .admin-item-pro .delete-btn-pro { width:32px; height:32px; border-radius:9px; }
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        #landing-section { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: linear-gradient(180deg, rgba(8,40,76,.62), rgba(22,66,108,.72)), url('./seminars-background.webp') center center / cover no-repeat; color: white; padding: 20px; position: relative; }
+        .landing-logo { width: 100px; height: 100px; margin-bottom: 30px; position: relative; }
+        .landing-logo svg { width: 100%; height: 100%; }
+        .landing-content h1 { font-size: 3.5rem; margin-bottom: 15px; font-weight: 800; text-shadow: none; }
+        .landing-content .subtitle { font-size: 1.3rem; opacity: 0.95; margin-bottom: 40px; font-weight: 500; }
+        .landing-buttons { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        
+        .landing-buttons .btn-browse { background: rgba(255, 255, 255, 0.2); color: white; border: none; padding: 14px 35px; border-radius: 30px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: background-color 0.3s ease, transform 0.3s ease; display: inline-flex; align-items: center; gap: 10px; font-family: inherit; backdrop-filter: blur(10px); }
+        .landing-buttons .btn-browse:hover { background: rgba(255, 255, 255, 0.3); transform: translateY(-2px); }
+        .landing-buttons .btn-admin { background: white; color: #5B4B9E; border: none; padding: 14px 35px; border-radius: 30px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease; display: inline-flex; align-items: center; gap: 10px; font-family: inherit; }
+        .landing-buttons .btn-admin:hover { background: #f0f0f0; transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .landing-buttons .btn-scan { background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; padding: 14px 35px; border-radius: 30px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; display: inline-flex; align-items: center; gap: 10px; font-family: inherit; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .landing-buttons .btn-scan:hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(0,0,0,0.3); }
+
+        .navbar { background: #2448a8; color:#fff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 8px 24px rgba(36,72,168,.22); position: sticky; top: 0; z-index: 100; }
+        .navbar .nav-brand { color:#fff; }
+        .navbar .btn-icon { background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.22); }
+        .navbar .btn-icon:hover { background:rgba(255,255,255,.26); color:#fff; }
+        body.dark-mode .navbar .btn-icon { background:rgba(255,255,255,.16); color:#fff; }
+        .nav-brand { font-size: 1.5rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .btn-icon { background: #f1f5f9; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; color: var(--text); transition: 0.2s; }
+        body.dark-mode .btn-icon { background: #333; color: #fff; }
+        body.dark-mode .delete-btn-pro { background: #3f1f1f; color: #f87171; }
+        body.dark-mode .delete-btn-pro:hover { background: #dc2626; color: white; }
+        body.dark-mode .edit-btn-pro { background: #1e3a5f; color: #60a5fa; }
+        body.dark-mode .edit-btn-pro:hover { background: #2563eb; color: white; }
+        .btn-icon:hover { background: var(--primary); color: white; }
+
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; margin-top: 30px; }
+        .seminar-card { background: var(--surface); border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; position: relative; border: 1px solid var(--border-color); border-top:4px solid var(--primary); display: flex; flex-direction: column; }
+        .seminar-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        .card-body { padding: 20px 25px 25px; flex: 1; display: flex; flex-direction: column; }
+        
+        .status-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; background: var(--vip); color: white; margin-bottom: 12px; width: fit-content; }
+        .card-title { font-size: 1.1rem; font-weight: bold; color: var(--text); margin-bottom: 10px; line-height: 1.5; word-wrap: break-word; overflow-wrap: break-word; }
+
+        .waitlist-badge { margin-top: 15px; padding: 8px 15px; background: linear-gradient(135deg, #f39c12, #e67e22); color: white; border-radius: 10px; font-size: 0.85rem; font-weight: bold; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease; box-shadow: 0 3px 10px rgba(243, 156, 18, 0.3); }
+        .waitlist-badge:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4); }
+        .waitlist-badge.empty { background: linear-gradient(135deg, #95a5a6, #7f8c8d); box-shadow: 0 3px 10px rgba(149, 165, 166, 0.3); }
+        .waitlist-badge.empty:hover { box-shadow: 0 5px 15px rgba(149, 165, 166, 0.4); }
+        body.dark-mode .waitlist-badge.empty { background: linear-gradient(135deg, #4a5568, #2d3748); }
+
+        .details-card { background: var(--surface); border-radius: 25px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.1); max-width: 800px; margin: 40px auto; position: relative; }
+        .details-header { text-align: center; margin-bottom: 30px; }
+        .seminar-icon-lg { font-size: 60px; color: var(--primary); margin-bottom: 20px; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .tags { display: flex; gap: 10px; justify-content: center; margin-top: 15px; flex-wrap: wrap; }
+        .tag { background: #f1f5f9; padding: 8px 15px; border-radius: 10px; font-size: 0.9rem; color: var(--text); display: flex; align-items: center; gap: 5px; }
+        body.dark-mode .tag { background: #333; color: #fff; }
+        .description-text { line-height: 1.8; color: var(--text); background: #fff9e6; padding: 20px; border-radius: 10px; border-right: 4px solid #f1c40f; margin: 20px 0; }
+
+        .hall-wrapper { background: linear-gradient(180deg,#fff 0%,#f8faff 100%); padding: 48px 24px 55px; border-radius: 36px; border:1px solid rgba(67,97,238,.08); box-shadow: 0 18px 50px rgba(30,41,59,.09); overflow-x: auto; text-align: center; margin-top: 20px; position: relative; }
+        .hall-plan { width:100%; min-width:100%; }
+        .hall-wrapper::before { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 50% 0,rgba(67,97,238,.08),transparent 38%); }
+        body.dark-mode .hall-wrapper { background:linear-gradient(180deg,#25252a,#1e1e22); border-color:#3f3f46; }
+        .stage-area { width: min(720px,72%); margin: 0 auto 42px; background: linear-gradient(135deg,#26384c,#43566d); color: white; padding: 17px; border-radius: 8px 8px 55px 55px; font-weight: 800; letter-spacing: 5px; box-shadow: 0 14px 25px rgba(30,41,59,.25); position:relative; }
+        .stage-direction { width:100%; margin:-27px auto 18px; color:var(--text-light); font-size:10px; letter-spacing:0; font-weight:600; text-align:center; }
+        .row-container { display: flex; align-items: center; justify-content: center; margin-bottom: 15px; min-width: 800px; }
+        .wing { display: flex; gap: 8px; flex: 1; align-items: center; }
+        .wing.left { justify-content: flex-end; }
+        .wing.right { justify-content: flex-start; }
+        .aisle-marker { width: 45px; height: 45px; background: var(--aisle); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; box-shadow: 0 0 0 4px white; z-index: 2; font-size: 1.2rem; margin: 0 30px; flex-shrink: 0; }
+        
+        .seat { width: 40px; height: 40px; border-radius: 12px; border: 2px solid #dee2e6; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; cursor: pointer; transition: transform 0.2s, background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s; position: relative; background: white; color: var(--text); }
+        .seat:hover:not(.reserved):not(.vip-locked) { transform: translateY(-5px); background: var(--primary); color: white; border-color: var(--primary); z-index: 10; box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3); }
+        .seat.reserved { background: linear-gradient(135deg, var(--reserved), #d90429); border-color: transparent; color: white; cursor: not-allowed; opacity: 0.8; box-shadow: inset 0 0 5px rgba(0,0,0,0.2); }
+        .seat.vip-locked { background: linear-gradient(135deg, var(--vip), #059669); border-color: transparent; color: white; cursor: not-allowed; opacity:.9; box-shadow:0 5px 12px rgba(16,185,129,.2); }
+        .seat.vip-locked i { position:absolute; top:3px; right:3px; font-size:7px; color:#fef3c7; }
+        #seating-area { display: flex; flex-direction: column; gap: 14px; min-width: 1080px; width: max-content; margin: 0 auto; }
+        .row-container { display: grid; grid-template-columns: minmax(390px,1fr) 54px minmax(390px,1fr); gap: 20px; align-items: center; justify-content: center; margin: 0; min-width: 1040px; }
+        .wing { display: flex; gap: 8px; align-items: center; }
+        .wing.left { justify-content: flex-start; direction: rtl; }
+        .wing.right { justify-content: flex-start; direction: ltr; }
+        .aisle-marker { width: 48px; height: 48px; margin: 0; background: linear-gradient(135deg,#64748b,#475569); box-shadow:0 5px 12px rgba(71,85,105,.22); flex-direction:column; line-height:1; gap:2px; }
+        .aisle-marker small { font-size:7px; opacity:.7; }
+        .seat.booked { background: linear-gradient(135deg, var(--reserved), #d90429); border-color: transparent; color: white; cursor: not-allowed; opacity: .82; }
+        .seat.vip:not(.booked) { border-color: var(--vip); color: #047857; background: #ecfdf5; }
+        .seat.my-seat { background: #dc2626 !important; border-color: #991b1b !important; color: #fff !important; opacity: 1; box-shadow: 0 0 0 4px rgba(220,38,38,.18), 0 5px 14px rgba(220,38,38,.35); }
+        .seat.my-seat::after { content: 'مقعدي'; position: absolute; bottom: -17px; font-size: 8px; color: #b91c1c; white-space: nowrap; }
+        .hall-section-label { display:flex; align-items:center; gap:14px; width:72%; margin:0 auto 20px; color:var(--primary); font-size:.86rem; }
+        .hall-section-label span { height:1px; flex:1; background:linear-gradient(90deg,transparent,rgba(67,97,238,.28),transparent); }
+        .hall-section-label b { display:flex; align-items:center; gap:7px; white-space:nowrap; }
+        .vip-row { padding:3px 0; border-radius:16px; background:linear-gradient(90deg,transparent,rgba(16,185,129,.045),transparent); }
+        .hall-header { display: grid; grid-template-columns: minmax(230px,1fr) auto; align-items:center; margin-bottom: 22px; gap: 18px; background:var(--surface); border:1px solid rgba(67,97,238,.08); border-radius:26px; padding:22px; box-shadow:0 12px 32px rgba(30,41,59,.07); }
+        .hall-header > div:first-child { grid-column:1; text-align:right; }
+        .hall-legend { grid-column:2; display: flex; align-items:center; gap: 18px; background: #f8fafc; padding: 11px 18px; border-radius: 999px; border:1px solid #eef2f7; box-shadow:none; white-space:nowrap; }
+        body.dark-mode .hall-legend { background:#29292e; border-color:#3f3f46; }
+        .hall-actions { grid-column:1 / -1; display:grid; grid-template-columns:minmax(190px,1fr) repeat(3,auto); gap:10px; align-items:center; padding-top:16px; border-top:1px solid #eef2f7; }
+        .layout-toggle-container { justify-content:flex-start; background:#f8fafc; border-radius:999px; padding:7px 13px; width:max-content; }
+        .hall-actions .btn,.hall-actions .cancel-booking-btn { min-height:44px; border-radius:999px; padding:10px 18px; box-shadow:none; white-space:nowrap; }
+        .hall-actions .btn-warning { background:linear-gradient(135deg,#f59e0b,#f97316); }
+        .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-left: 5px; }
+        .dot.available { border: 2px solid #dee2e6; }
+        .dot.reserved { background: var(--reserved); }
+        .dot.vip { background: var(--vip); }
+        .hall-header { padding:15px 17px; border-radius:20px; gap:11px; }
+        .hall-header h2 { font-size:clamp(1.05rem,4vw,1.35rem); }
+        .hall-header p { margin-top:3px; font-size:.78rem !important; }
+        .hall-legend { padding:7px 12px; gap:12px; font-size:.76rem; }
+        .hall-legend .dot { width:9px; height:9px; }
+        .hall-actions { padding-top:8px; gap:6px; grid-template-columns:minmax(145px,1fr) repeat(2,auto); }
+        .layout-toggle-container { padding:4px 9px; font-size:.76rem; }
+        .hall-actions .btn,.hall-actions .cancel-booking-btn { min-height:32px; padding:5px 11px; font-size:.7rem !important; }
+        .hall-actions .toggle-switch { transform:scale(.86); transform-origin:center; }
+        .scanner-actions { display:flex; gap:7px; flex-shrink:0; }
+        .admin-item-pro { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:11px 10px; margin-bottom:8px; background:#f8fafc; border:1px solid #eef2f7; border-radius:13px; box-sizing:border-box; }
+        .admin-item-pro .scanner-info { flex:1; min-width:0; }
+        .admin-item-pro .scanner-info > div:last-child { min-width:0; }
+        .admin-item-pro strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .admin-item-pro .scanner-actions { display:flex; flex-direction:row; align-items:center; gap:6px; flex-shrink:0; margin:0; }
+        body.dark-mode .admin-item-pro { background:#252525; border-color:#343434; }
+        .seat-limit-card { width:340px; text-align:center; border-radius:28px; padding:28px; border-top:5px solid #f59e0b; }
+        .seat-limit-icon { width:68px; height:68px; display:grid; place-items:center; margin:0 auto 14px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#f97316); color:#fff; font-size:1.65rem; box-shadow:0 10px 24px rgba(245,158,11,.28); }
+        .seat-limit-card h3 { color:#9a3412; margin-bottom:7px; } .seat-limit-card p { color:var(--text-light); font-size:.84rem; line-height:1.6; }
+        .seat-limit-card strong { display:block; margin:14px 0 18px; padding:9px; background:#fff7ed; color:#c2410c; border-radius:999px; font-size:.82rem; }
+        .admin-seminar-item { display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:8px; border-radius:12px; padding:9px; transition:background-color .18s ease,border-color .18s ease; border:1px solid transparent; }
+        .admin-seminar-item.active { background:#dcfce7; border-color:#86efac; }
+        body.dark-mode .admin-seminar-item.active { background:#153d2a; border-color:#22c55e; }
+        .seminar-row-main { flex:1; min-width:0; }
+        .seminar-row-main strong { display:block; white-space:normal; overflow-wrap:anywhere; line-height:1.45; }
+        .seminar-row-actions { display:flex; flex-direction:row; gap:7px; align-items:center; flex-shrink:0; }
+        .seminar-row-actions .edit-btn-pro,.seminar-row-actions .delete-btn-pro { width:auto; min-width:50px; height:30px; padding:0 7px; border-radius:8px; gap:4px; font-size:.78rem; }
+        .seminar-row-actions span { font-family:var(--font-main); font-weight:700; font-size:.68rem; }
+        .drop-zone-pro.compact { padding:14px 12px; border-radius:13px; }
+        .drop-zone-pro.compact .drop-zone-pro-icon { width:42px; height:42px; margin-bottom:8px; font-size:1.05rem; }
+        .drop-zone-pro.compact .drop-zone-pro-text { font-size:.84rem; margin-bottom:8px; }
+        .file-pick-button { border:0; border-radius:999px; padding:8px 15px; background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:#fff; font-family:inherit; font-weight:700; cursor:pointer; }
+        .selected-file-name { margin-top:7px; font-size:.72rem; color:#64748b; overflow-wrap:anywhere; }
+        .attachment-link-small { max-width:100%; margin-top:8px; padding:8px 11px; font-size:.78rem; }
+        .account-create-card { text-align:right; border-top:5px solid var(--primary); }
+        .account-create-card h3 { text-align:center; color:var(--primary); margin:8px 0 4px; }
+        .account-create-card > p { text-align:center; color:var(--text-light); font-size:.8rem; margin-bottom:20px; }
+        .account-create-icon { width:58px; height:58px; border-radius:18px; display:grid; place-items:center; margin:0 auto; color:#fff; font-size:1.35rem; background:linear-gradient(135deg,var(--primary),var(--primary-dark)); box-shadow:0 9px 20px rgba(67,97,238,.25); }
+        .ticket-full { width:100%; background:#fff; color:#1f2937; border-radius:20px; overflow:hidden; text-align:right; }
+        .ticket-full-head { background:linear-gradient(135deg,#4361ee,#3a0ca3); color:#fff; padding:17px 20px; display:flex; justify-content:space-between; align-items:center; }
+        .ticket-full-head span { font-size:.82rem; } .ticket-full-head b { font-size:1.05rem; }
+        .ticket-full-body { padding:20px; display:grid; grid-template-columns:1fr 180px; gap:18px; align-items:center; }
+        .ticket-person h3 { color:var(--primary); font-size:1.25rem; margin-bottom:3px; }
+        .ticket-person > p { color:#64748b; font-size:.82rem; margin-bottom:15px; }
+        .ticket-details-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:9px; }
+        .ticket-details-grid div { background:#f8fafc; border:1px solid #eef2f7; border-radius:11px; padding:9px; display:flex; flex-direction:column; gap:2px; }
+        .ticket-details-grid small { color:#94a3b8; font-size:.65rem; } .ticket-details-grid strong { font-size:.78rem; overflow-wrap:anywhere; }
+        .ticket-qr-box { text-align:center; border-right:1px dashed #cbd5e1; padding-right:16px; }
+        .ticket-qr-box canvas { width:150px !important; height:150px !important; max-width:100%; }
+        .ticket-qr-box small { display:block; color:#64748b; font-size:.68rem; }
+        .ticket-code { padding:9px 18px; background:#f8fafc; color:#94a3b8; font-size:.62rem; text-align:center; overflow-wrap:anywhere; }
+        @media (max-width: 600px) {
+            #toast-container { top:max(10px,env(safe-area-inset-top)); width:calc(100vw - 20px); }
+            .toast { grid-template-columns:34px 1fr 24px; border-radius:999px; padding:9px 11px 11px; gap:8px; }
+            .toast-icon { width:34px; height:34px; }
+            .hall-header { display:flex; flex-direction:column; align-items:stretch; padding:18px 14px; border-radius:22px; gap:14px; }
+            .hall-header > div:first-child { text-align:center; }
+            .hall-legend { align-self:center; gap:14px; padding:10px 16px; font-size:.88rem; }
+            .hall-actions { display:flex; flex-direction:row; align-items:center; width:100%; padding-top:10px; gap:5px; }
+            .layout-toggle-container { flex:1.25; min-width:0; justify-content:center !important; padding:4px 6px !important; gap:3px !important; white-space:nowrap; }
+            .layout-toggle-container > span { font-size:.62rem !important; }
+            .layout-toggle-container .toggle-switch { width:74px !important; flex:0 0 74px; transform:scale(.78); margin:-4px -7px; }
+            .hall-actions .cancel-booking-btn,.hall-actions .btn { flex:1; min-width:0; width:auto; justify-content:center; padding:6px 5px !important; font-size:.62rem !important; }
+            .ticket-full-body { grid-template-columns:1fr; padding:15px; }
+            .ticket-qr-box { border-right:0; border-top:1px dashed #cbd5e1; padding:14px 0 0; }
+            .ticket-details-grid { gap:7px; }
+            .hall-wrapper { padding:34px 14px 45px; border-radius:28px; }
+            .stage-area { width:68%; margin-bottom:40px; }
+        }
+
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(5px); opacity: 0; transition: opacity 0.3s; }
+        .modal.active { display: flex; opacity: 1; }
+        
+        #logout-confirm-modal, #cancel-booking-modal, #confirm-delete-modal { z-index: 1100; }
+        #logout-confirm-modal.active, #cancel-booking-modal.active, #confirm-delete-modal.active { z-index: 1100; }
+
+        .modal-content { background: var(--surface); padding: 30px; border-radius: 20px; width: 400px; max-width: 90%; position: relative; transform: translateY(20px); transition: transform 0.3s; box-shadow: 0 25px 50px rgba(0,0,0,0.25); }
+        .modal.active .modal-content { transform: translateY(0); }
+
+        #ticket-modal .modal-content { max-width: 750px; width: 95%; padding: 0; background: transparent; border-radius: 0; overflow: visible; box-shadow: none; }
+        .ticket-visual { display: flex; background: white; width: 100%; direction: rtl; overflow: hidden; position: relative; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
+        .ticket-main { flex: 2; padding: 0; position: relative; background: white; border-left: 2px dashed #d1d5db; display: flex; flex-direction: column; }
+        .ticket-header-gradient { background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%); padding: 20px; color: white; position: relative; overflow: hidden; }
+        .ticket-header-gradient::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%); animation: shimmer 5s infinite linear; }
+        @keyframes shimmer { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .ticket-univ-name { font-size: 0.9rem; font-weight: bold; opacity: 0.9; display: flex; align-items: center; gap: 8px; }
+        .ticket-title-large { font-size: 1.5rem; font-weight: 800; margin-top: 5px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .ticket-body { padding: 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; }
+        .info-block { display: flex; flex-direction: column; }
+        .info-label { font-size: 0.75rem; color: #888; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .info-value { font-size: 1.1rem; color: #2b2d42; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+        .info-value i { color: #4361ee; font-size: 0.9rem; }
+        .ticket-stub { flex: 0 0 220px; background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%); padding: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; position: relative; border-right: 4px solid #4361ee; }
+        .ticket-seat-box { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 20px; width: 100%; }
+        .seat-label { font-size: 0.8rem; color: #666; font-weight: bold; }
+        .seat-number-big { font-size: 3rem; font-weight: 900; line-height: 1; margin-top: 5px; background: linear-gradient(45deg, #4361ee, #f72585); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: sans-serif; direction: ltr; }
+        .ticket-qr img { width: 110px; height: 110px; border: 4px solid white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .ticket-visual::before, .ticket-visual::after { content: ""; position: absolute; width: 30px; height: 30px; background-color: #727272; border-radius: 50%; z-index: 10; }
+        .modal.active .ticket-visual::before, .modal.active .ticket-visual::after { background-color: #4a4a4a; }
+        .ticket-visual::before { bottom: -15px; right: 205px; }
+        .ticket-visual::after { top: -15px; right: 205px; }
+        .ticket-buttons { display: flex; gap: 15px; padding: 20px; background: white; border-radius: 0 0 20px 20px; justify-content: center; margin-top: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .btn-ticket-save, .btn-ticket-close, .btn-ticket-cert { padding: 12px 25px; border-radius: 12px; font-weight: bold; cursor: pointer; border: none; display: flex; align-items: center; gap: 8px; font-family: inherit; font-size: 1rem; transition: 0.2s; }
+        .btn-ticket-save { background: #10b981; color: white; box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3); }
+        .btn-ticket-cert { background: #3498db; color: white; box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3); }
+        .btn-ticket-close { background: #f8f9fa; color: #64748b; border: 2px solid #e2e8f0; }
+        .btn-ticket-save:hover { transform: translateY(-2px); }
+        .btn-ticket-close:hover { background: #e2e8f0; color: #334155; }
+
+        .modern-modal-content { padding: 0 !important; overflow: hidden; border-radius: 20px; }
+        .modern-modal-header { padding: 30px 20px 40px; text-align: center; color: white; position: relative; }
+        .header-booking { background: linear-gradient(135deg, #4361ee 0%, #4cc9f0 100%); }
+        .header-edit { background: linear-gradient(135deg, #f72585 0%, #f39c12 100%); }
+        .modern-modal-icon { font-size: 3rem; margin-bottom: 10px; opacity: 0.9; }
+        .modern-modal-title { font-size: 1.5rem; font-weight: 800; margin: 0; text-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .seat-badge-container { position: relative; margin-top: -25px; text-align: center; z-index: 10; }
+        .seat-badge { background: var(--surface); color: var(--text); display: inline-flex; flex-direction: column; justify-content: center; align-items: center; padding: 10px 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 1px solid #eee; }
+        .seat-badge-label { font-size: 0.75rem; color: #888; font-weight: bold; text-transform: uppercase; }
+        .seat-badge-number { font-size: 1.8rem; font-weight: 900; color: var(--primary); }
+        .header-edit + .seat-badge-container .seat-badge-number { color: #f72585; }
+        .modern-form-body { padding: 25px; }
+        .modern-input-group { margin-bottom: 18px; position: relative; }
+        .modern-input-group label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: #64748b; font-weight: 700; }
+        .input-wrapper { position: relative; }
+        .input-wrapper i { position: absolute; top: 50%; right: 15px; transform: translateY(-50%); color: #94a3b8; transition: 0.3s; font-size: 1rem; }
+        .modern-input { width: 100%; padding: 12px 45px 12px 15px; border: 2px solid var(--border-color); background: #f8fafc; border-radius: 12px; font-family: inherit; font-size: 0.95rem; font-weight: 600; color: var(--text); transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, color 0.3s ease; }
+        .modern-input:focus { background: var(--surface); border-color: var(--primary); box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1); outline: none; }
+        .modern-input:focus + i { color: var(--primary); }
+        .edit-theme .modern-input:focus { border-color: #f39c12; box-shadow: 0 0 0 4px rgba(243, 156, 18, 0.15); }
+        .edit-theme .modern-input:focus + i { color: #f39c12; }
+        .modern-actions { display: flex; gap: 15px; margin-top: 25px; }
+        .btn-modern { flex: 1; padding: 14px; border-radius: 12px; font-weight: 800; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.2s, box-shadow 0.2s; }
+        .btn-modern-primary { background: linear-gradient(90deg, #4361ee, #4cc9f0); color: white; border: none; box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3); }
+        .btn-modern-warning { background: linear-gradient(90deg, #f72585, #f39c12); color: white; border: none; box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3); }
+        .btn-modern-outline { background: var(--surface); border: 2px solid #e2e8f0; color: #64748b; }
+        .seminar-vip-choice { background:#f8fafc; color:#64748b; border:2px solid #dbe3ec; }
+        .seminar-vip-choice.active { background:linear-gradient(135deg,#10b981,#059669); color:#fff; border-color:#10b981; box-shadow:0 5px 15px rgba(16,185,129,.25); }
+        #add-seminar-modal .seminar-form-actions { gap:8px; margin-top:16px; }
+        #add-seminar-modal .seminar-form-actions .btn-modern { padding:8px 9px; min-height:36px; border-radius:10px; font-size:.78rem; gap:5px; }
+        #add-seminar-modal #drop-zone-area { padding:9px 10px; }
+        #add-seminar-modal #drop-zone-area .drop-zone-pro-text { margin-bottom:5px; font-size:.78rem; }
+        #add-seminar-modal #drop-zone-area .file-pick-button { padding:6px 12px; font-size:.76rem; }
+        #add-seminar-modal #drop-zone-area .drop-zone-pro-hint { margin-top:6px; font-size:.7rem; }
+        .btn-modern:hover { transform: translateY(-3px); }
+        .btn-modern-outline:hover { background: #f1f5f9; color: #334155; }
+
+        .account-list { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .account-item { display: flex; align-items: center; gap: 15px; padding: 15px; background: #fff; border: 1px solid #eee; border-radius: 12px; cursor: pointer; transition: 0.2s; }
+        .account-item:hover { background: #f8f9fa; border-color: var(--primary); transform: translateX(5px); }
+        .account-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; }
+        .account-details { display: flex; flex-direction: column; }
+        .account-name { font-weight: bold; font-size: 0.95rem; }
+        .account-add { border: 1px dashed #ccc; background: transparent; color: #666; justify-content: center; }
+        .account-add:hover { border-color: var(--primary); color: var(--primary); background: #eef2ff; }
+        
+        .saved-account-item:hover { background: #e8f0fe !important; border-color: #4285f4 !important; }
+        body.dark-mode .saved-account-item { background: #2c2c2c !important; }
+        body.dark-mode .saved-account-item:hover { background: #3c3c3c !important; border-color: #4285f4 !important; }
+
+        #attendance-modal .modal-content { width: 900px; max-width: 95%; padding: 0; background: #f8f9fa; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; height: 600px; box-shadow: 0 25px 60px rgba(0,0,0,0.3); position:relative; }
+        .att-sidebar { width: 280px; background: white; border-left: 1px solid #eee; display: flex; flex-direction: column; overflow-y: auto; }
+        .att-sidebar-header { padding: 20px; border-bottom: 1px solid #f0f0f0; font-weight: 800; color: var(--primary-dark); font-size: 1.1rem; background: #fafafa; }
+        .att-nav-item { width:100%; padding:14px 16px; border:1px solid #e8edf5; cursor:pointer; transition:.18s; position:relative; background:#fff; border-radius:14px; font-family:var(--font-main); text-align:right; display:flex; align-items:center; justify-content:space-between; gap:14px; }
+        .att-nav-item:hover { background:#f5f8ff; border-color:#b8c6ff; transform:translateY(-1px); }
+        .att-nav-item.active { background:#ecfdf5; border-color:#6ee7b7; box-shadow:0 5px 16px rgba(16,185,129,.12); }
+        .att-seminars-picker { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+        .att-seminars-btn { border:0; border-radius:13px; padding:11px 18px; background:var(--primary); color:#fff; font-family:var(--font-main); font-weight:800; display:flex; align-items:center; gap:10px; cursor:pointer; box-shadow:0 8px 18px rgba(67,97,238,.24); }
+        .att-current-seminar { color:var(--text); font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .att-seminars-popover { display:none; position:absolute; inset:0; padding:24px; background:rgba(15,23,42,.52); backdrop-filter:blur(3px); z-index:30; align-items:center; justify-content:center; }
+        .att-seminars-popover.open { display:flex; }
+        .att-seminars-dialog { width:min(430px,100%); max-height:min(520px,82vh); background:#f8fafc; border-radius:22px; box-shadow:0 25px 70px rgba(15,23,42,.32); overflow:hidden; animation:attPopupIn .2s ease-out; }
+        .att-seminars-dialog-head { padding:18px 20px; background:#fff; border-bottom:1px solid #e5e7eb; display:flex; align-items:center; justify-content:space-between; }
+        .att-seminars-dialog-head strong { color:var(--primary-dark); font-size:1.1rem; }
+        .att-seminars-close { width:34px; height:34px; border:0; border-radius:50%; background:#eef2f7; color:#64748b; cursor:pointer; }
+        #att-seminars-menu { padding:12px; display:grid; gap:9px; overflow-y:auto; max-height:430px; }
+        @keyframes attPopupIn { from { opacity:0; transform:translateY(10px) scale(.97); } to { opacity:1; transform:none; } }
+        .att-nav-title { font-weight: bold; color: var(--text); font-size: 0.95rem; margin-bottom: 4px; }
+        .att-nav-date { font-size: 0.8rem; color: #888; }
+        .att-main { flex: 1; padding: 25px; display: flex; flex-direction: column; background: #f8f9fa; overflow-y: auto; }
+        .att-header-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px; }
+        .stat-box { background: white; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border-bottom: 4px solid transparent; }
+        .stat-box.blue { border-bottom-color: var(--primary); }
+        .stat-box.green { border-bottom-color: var(--vip); }
+        .stat-box.red { border-bottom-color: #ef476f; }
+        .stat-num { font-size: 1.8rem; font-weight: 800; color: var(--text); }
+        .stat-label { font-size: 0.85rem; color: #888; font-weight: bold; margin-top: 5px; }
+        .att-lists-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; overflow: hidden; }
+        .att-col { background: white; border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 4px 15px rgba(0,0,0,0.03); height: 100%; overflow: hidden; }
+        .att-col-header { padding: 15px; font-weight: 800; text-align: center; border-bottom: 1px solid #eee; }
+        .att-col-header.present { color: var(--vip); background: #f0fdf4; }
+        .att-col-header.absent { color: #ef476f; background: #fef2f2; }
+        .att-list-scroll { flex: 1; overflow-y: auto; padding: 10px; }
+        .student-card { display: flex; justify-content: space-between; align-items: center; background: white; border: 1px solid #f0f0f0; padding: 10px; border-radius: 8px; margin-bottom: 8px; transition: 0.2s; }
+        .student-card:hover { transform: translateX(-3px); border-color: var(--primary); }
+        .st-info { display: flex; flex-direction: column; }
+        .st-name { font-weight: bold; font-size: 0.9rem; }
+        .st-seat { font-size: 0.8rem; color: #888; background: #eee; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 2px; width: fit-content; }
+        .att-back-btn { position: absolute; top: 15px; left: 15px; background: #eee; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #555; transition: 0.2s; z-index: 5; }
+        .att-back-btn:hover { background: #ddd; color: black; }
+        #seminar-selector-modal .modal-content { width: 350px; }
+        .sem-select-item { padding: 15px; border-bottom: 1px solid #eee; cursor: pointer; transition: 0.2s; }
+        .sem-select-item:hover { background: #f8f9fa; }
+        .sem-select-item:last-child { border-bottom: none; }
+        
+        #scanners-modal .modal-content { width: 500px; max-width: 95%; }
+        .scanner-item { display: flex; align-items: center; justify-content: space-between; padding: 15px; background: #f8f9fa; border-radius: 10px; margin-bottom: 10px; border-right: 3px solid var(--vip); }
+        body.dark-mode .scanner-item { background: #252525; }
+        .scanner-info { display: flex; align-items: center; gap: 12px; }
+        .scanner-avatar { width: 40px; height: 40px; background: linear-gradient(135deg, #10b981, #059669); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+        .scanner-name { font-weight: bold; color: var(--text); }
+        .scanner-date { font-size: 0.8rem; color: #888; }
+        .scanner-badge { background: #d1fae5; color: #065f46; padding: 3px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: bold; margin-right: 8px; }
+        
+        #scanner-login-modal .modal-content { width: 350px; text-align: center; }
+        .scanner-login-icon { font-size: 50px; color: var(--vip); margin-bottom: 15px; }
+        .scanner-login-title { color: var(--vip); margin-bottom: 20px; }
+
+        #admins-management-modal .modal-content { width: 600px; max-width: 95%; padding: 0; border-radius: 20px; overflow: hidden; }
+        .admin-item { display: flex; align-items: center; justify-content: space-between; padding: 16px; background: #f9fafb; border-radius: 12px; margin-bottom: 10px; border-right: 3px solid var(--primary); transition: background-color 0.3s ease, transform 0.3s ease; }
+        .admin-item:hover { background: #f1f5f9; transform: translateX(-5px); }
+        .admin-info { display: flex; align-items: center; gap: 14px; }
+        .admin-avatar { width: 42px; height: 42px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.1rem; }
+        .admin-details { display: flex; flex-direction: column; }
+        .admin-name { font-weight: 700; color: var(--text); font-size: 0.95rem; }
+        .admin-role { font-size: 0.75rem; color: white; background: var(--primary); padding: 2px 8px; border-radius: 10px; margin-top: 4px; width: fit-content; }
+        .admin-actions { display: flex; gap: 8px; }
+
+        @media (max-width: 768px) {
+            .view-section { padding: 12px; }
+            .navbar { padding: 12px 14px; }
+            .nav-brand { font-size: 1.15rem; }
+            .hall-wrapper { padding: 35px 12px 45px; border-radius: 24px; }
+            .stage-area { width: 78%; margin-bottom: 38px; }
+            .hall-plan { width:780px; min-width:780px; }
+            #seating-area { width:100%; min-width:0; gap: 10px; }
+            .row-container { min-width: 760px; grid-template-columns: minmax(320px,1fr) 42px minmax(320px,1fr); gap: 10px; }
+            .wing { gap: 5px; }
+            .aisle-marker { width: 40px; height: 40px; font-size: 1rem; }
+            .seat { width: 38px; height: 38px; border-radius: 10px; }
+            .dashboard-header { flex-direction: column; align-items: stretch; gap: 18px; padding: 20px !important; }
+            .dashboard-header > div { justify-content: center; text-align: center; }
+            .dashboard-header > div:last-child { display: grid !important; grid-template-columns: 1fr 1fr; width: 100%; }
+            .dashboard-header .btn { width: 100%; justify-content: center; min-height: 46px; }
+            .dash-grid-top { grid-template-columns: 1fr !important; }
+            #add-seminar-modal { align-items: flex-start; padding: 12px 0; overflow-y: auto; }
+            #add-seminar-modal .modal-content { width: calc(100% - 24px) !important; max-width: 520px !important; max-height: none; border-radius: 18px !important; margin: auto; }
+            #add-seminar-modal .modal-content > div:last-child { padding: 18px !important; }
+            #add-seminar-modal .form-row { grid-template-columns: 1fr !important; }
+            #add-seminar-modal input, #add-seminar-modal textarea, #add-seminar-modal select { font-size: 16px !important; }
+            #add-seminar-modal .modern-actions { position: sticky; bottom: 0; background: var(--surface); padding-top: 12px; }
+            #attendance-modal .modal-content { flex-direction: column; height: 90%; }
+            .att-seminars-picker { margin-top:38px; }
+            .att-seminars-popover { padding:14px; }
+            .att-lists-container { grid-template-columns: 1fr; overflow-y: auto; }
+            .att-col { height: auto; min-height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader"><div class="spinner"></div></div>
+    <div id="toast-container"></div>
+
+    <section id="landing-section">
+        <div class="landing-content">
+            <h1>الندوات والمؤتمرات</h1>
+            <p class="subtitle">جامعة واسط - كلية علوم الحاسوب</p>
+            <div class="landing-buttons">
+                <button class="btn-admin" onclick="window.app.viewSeminars()">
+                    <i class="fas fa-search"></i> تصفح الندوات
+                </button>
+                <button class="btn-browse" onclick="window.auth.setAuthTarget('admin'); window.auth.toggleAdminModal()">
+                    <i class="fas fa-user-shield"></i> بوابة المشرفين
+                </button>
+                <button class="btn-scan" onclick="window.auth.openScannerLogin()">
+                    <i class="fas fa-qrcode"></i> مسح التذاكر
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <div id="app-container" class="hidden">
+        <nav class="navbar">
+            <div class="nav-brand"><i class="fas fa-university"></i> نظام الندوات</div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-icon" onclick="window.app.handleBack()" title="رجوع" aria-label="رجوع"><i class="fas fa-arrow-right"></i></button>
+                <button class="btn-icon" onclick="window.ui.toggleDarkMode()" title="الوضع الليلي"><i id="dark-mode-icon" class="fas fa-moon"></i></button>
+                <button class="btn-icon" onclick="window.app.goHome()" title="الرئيسية" aria-label="الرئيسية"><svg aria-hidden="true" viewBox="0 0 512 512" style="width:1.35em;height:1.35em;display:block;margin:auto"><path fill="currentColor" d="M277.8 8.6c-12.3-11.4-31.3-11.4-43.5 0l-224 208c-9.6 9-12.8 22.9-8 35.1S18.8 272 32 272l16 0 0 176c0 35.3 28.7 64 64 64l288 0c35.3 0 64-28.7 64-64l0-176 16 0c13.2 0 25-8.1 29.8-20.3s1.6-26.2-8-35.1l-224-208zM240 320l32 0c26.5 0 48 21.5 48 48l0 96-128 0 0-96c0-26.5 21.5-48 48-48z"/></svg></button>
+            </div>
+        </nav>
+
+        <section id="seminars-view" class="view-section">
+            <h2 style="color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px;">الندوات المتاحة</h2>
+            <div id="seminars-grid" class="grid-container"></div>
+        </section>
+
+        <section id="details-view" class="view-section hidden">
+            <div class="details-card">
+                <button class="btn-icon" style="position: absolute; top: 20px; right: 20px;" onclick="window.app.goBackToList()">
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <div class="details-header">
+                    <div class="seminar-icon-lg"><i class="fas fa-microphone-alt"></i></div>
+                    <h1 id="det-title">...</h1>
+                    <div class="tags">
+                        <span class="tag"><i class="far fa-calendar-alt"></i> <span id="det-date">...</span></span>
+                        <span class="tag"><i class="far fa-clock"></i> <span id="det-time">...</span></span>
+                        <span class="tag"><i class="fas fa-map-marker-alt"></i> <span id="det-loc">...</span></span>
+                    </div>
+                </div>
+                <div class="speaker-info">
+                    <i class="fas fa-user-tie"></i> المحاضر: <span id="det-speaker">...</span>
+                </div>
+                <div class="description-text" id="det-desc">...</div>
+
+                <div id="det-attachments" style="margin-top: 15px; padding: 15px; background: rgba(67, 97, 238, 0.1); border-radius: 10px; display: none;">
+                    <strong><i class="fas fa-paperclip"></i> مرفقات الندوة:</strong>
+                    <a id="det-link" href="#" target="_blank" style="margin-right: 10px; color: var(--primary); font-weight: bold;">تحميل المحاضرة/الملف</a>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-primary" style="padding: 15px 40px; font-size: 1.1rem;" onclick="window.app.enterHall()">
+                        <i class="fas fa-ticket-alt"></i> اختيار مقعد وحجز
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="hall-view" class="view-section hidden">
+            <header class="hall-header">
+                <div>
+                    <h2 id="hall-seminar-title" style="margin: 0; color: var(--primary);">...</h2>
+                    <p style="font-size: 0.9rem; color: var(--text-light);">اختر مقعدك من المخطط أدناه</p>
+                </div>
+                <div class="hall-legend">
+                    <span><div class="dot vip"></div> VIP</span>
+                    <span><div class="dot reserved"></div> محجوز</span>
+                    <span><div class="dot available"></div> متاح</span>
+                </div>
+                <div class="hall-actions">
+                    <button class="cancel-booking-btn" onclick="window.app.openCancelModal()">
+                        <i class="fas fa-times-circle"></i> إلغاء حجزي
+                    </button>
+                    <button class="btn btn-warning" style="font-size: 0.9rem;" onclick="window.app.openEditModal()">تعديل بياناتي</button>
+                </div>
+            </header>
+            <div class="hall-wrapper">
+                <div class="hall-plan">
+                    <div class="stage-area">الــمــنــصــة</div>
+                    <div class="stage-direction">اتجاه المنصة</div>
+                    <div class="hall-section-label"><span></span><b><i class="fas fa-crown"></i> توزيع المقاعد</b><span></span></div>
+                    <div id="seating-area"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin-view" class="view-section hidden">
+            <div class="dashboard-container">
+                <div class="dashboard-header">
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <h2 style="margin:0; font-size:1.5rem;">لوحة التحكم</h2>
+                        <button class="btn btn-primary btn-sm" onclick="window.admin.openStudentsImport()"><i class="fas fa-cloud-upload-alt"></i> ملف الطلاب</button>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="window.admin.openScannersManagement()">
+                            <i class="fas fa-qrcode"></i> ماسحو التذاكر
+                        </button>
+                        <button class="btn btn-warning" onclick="window.admin.openAdminsManagement()">
+                            <i class="fas fa-user-shield"></i> إدارة المشرفين
+                        </button>
+                        <button class="btn btn-info" onclick="window.admin.openAttendanceReport()">
+                            <i class="fas fa-clipboard-list"></i> سجل الحضور
+                        </button>
+                        <button class="btn btn-danger" onclick="window.admin.openResetSystem()">
+                            <i class="fas fa-rotate-left"></i> تصفير النظام
+                        </button>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr; gap: 25px;">
+                      <div class="dash-card">
+                        <div class="dash-title" style="border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 15px;">
+                            <span><i class="fas fa-microphone-alt" style="color:var(--primary); margin-left:10px;"></i> إدارة الندوات الحالية</span>
+                            <button class="btn btn-primary btn-sm" onclick="window.admin.openAddSeminar()"><i class="fas fa-plus"></i> ندوة جديدة</button>
+                        </div>
+                        <div id="admin-seminars-list" class="admin-seminars-list">
+                            <p style="text-align: center; color: #999;">جاري التحميل...</p>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+                            <h3 style="margin: 0; color: var(--text);">سجل الحجوزات</h3>
+                            <div style="display: flex; gap: 10px; flex: 1; max-width: 600px;">
+                                <div class="input-wrapper" style="flex:1;">
+                                    <input type="text" id="admin-search" class="modern-input" placeholder="بحث عن طالب (الاسم، المقعد)..." onkeyup="window.admin.filterTable()" style="margin-bottom:0;">
+                                    <i class="fas fa-search"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="overflow-x: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>المقعد</th>
+                                        <th>الاسم</th>
+                                        <th>الرقم الجامعي</th>
+                                        <th>القسم</th>
+                                        <th>عنوان الندوة</th> 
+                                        <th>إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- بقية الـ Modals -->
+    <div id="scanner-modal" class="modal">
+        <div class="modal-content" style="width: 500px;">
+            <h3 style="text-align: center; margin-bottom: 20px;">مسح رمز الحضور (QR)</h3>
+            <div id="reader" style="width: 100%;"></div>
+            <div id="scan-result" style="text-align: center; margin-top: 15px; font-weight: bold; color: var(--primary);"></div>
+            <button class="btn btn-outline full-width mt-2" onclick="window.admin.closeScanner()">إغلاق</button>
+        </div>
+    </div>
+    
+    <div id="attendance-modal" class="modal">
+        <div class="modal-content">
+            <button class="att-back-btn" onclick="window.ui.closeModal('attendance-modal')"><i class="fas fa-arrow-right"></i></button>
+            <div class="att-main">
+                <div class="att-seminars-picker">
+                    <button class="att-seminars-btn" onclick="window.admin.toggleAttendanceSeminars()"><i class="fas fa-calendar-alt"></i><span>الندوات</span><i class="fas fa-chevron-down"></i></button>
+                    <div id="att-current-seminar" class="att-current-seminar"></div>
+                </div>
+                <div class="att-header-stats">
+                    <div class="stat-box blue">
+                        <div class="stat-num" id="stat-total">0</div>
+                        <div class="stat-label">إجمالي الحجوزات</div>
+                    </div>
+                    <div class="stat-box green">
+                        <div class="stat-num" id="stat-attended">0</div>
+                        <div class="stat-label">تم الحضور</div>
+                    </div>
+                    <div class="stat-box red">
+                        <div class="stat-num" id="stat-absent">0</div>
+                        <div class="stat-label">لم يحضر بعد</div>
+                    </div>
+                </div>
+                <div class="att-lists-container">
+                    <div class="att-col">
+                        <div class="att-col-header present">
+                            <i class="fas fa-check-circle"></i> الحضور الفعلي
+                        </div>
+                        <div class="att-list-scroll" id="list-attended"></div>
+                    </div>
+                    <div class="att-col">
+                        <div class="att-col-header absent">
+                            <i class="fas fa-times-circle"></i> الغياب / لم يصل
+                        </div>
+                        <div class="att-list-scroll" id="list-absent"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="att-seminars-popover" class="att-seminars-popover" onclick="window.admin.closeAttendanceSeminars()">
+                <div class="att-seminars-dialog" onclick="event.stopPropagation()">
+                    <div class="att-seminars-dialog-head"><strong>اختر الندوة</strong><button class="att-seminars-close" onclick="window.admin.closeAttendanceSeminars()"><i class="fas fa-times"></i></button></div>
+                    <div id="att-seminars-menu"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="security-check-modal" class="modal">
+        <div class="modal-content" style="width: 350px; text-align: center;">
+            <div style="font-size: 40px; color: #2c3e50; margin-bottom: 10px;"><i class="fas fa-lock"></i></div>
+            <h3 style="color: #2c3e50; margin-bottom: 10px;">بوابة أمنية</h3>
+            <p style="font-size: 0.9rem; color: #777; margin-bottom: 20px;">للأمان، يرجى إدخال كلمة مرور <b>أي مشرف</b> مسجل في النظام للمتابعة.</p>
+            <div class="input-group">
+                <input type="password" id="gate-pass" class="input-field" placeholder="كلمة المرور" style="text-align: center;">
+            </div>
+            <button class="btn btn-dark full-width" onclick="window.auth.verifyGatePass()">تحقق ودخول</button>
+            <button class="btn btn-outline full-width mt-2" onclick="window.ui.closeModal('security-check-modal')">إغلاق</button>
+        </div>
+    </div>
+    
+    <div id="scanner-login-modal" class="modal">
+        <div class="modal-content" style="width: 350px; text-align: center;">
+            <div style="font-size: 50px; color: var(--vip); margin-bottom: 15px;"><i class="fas fa-qrcode"></i></div>
+            <h3 style="color: var(--vip); margin-bottom: 20px;">تسجيل دخول ماسح التذاكر</h3>
+            <div style="font-size: 0.9rem; color: #777; margin-bottom: 20px;">أدخل بيانات حساب ماسح التذاكر الخاص بك</div>
+            <div class="input-group">
+                <label>اسم الماسح أو المعرّف</label>
+                <input type="text" id="scanner-username" class="input-field" placeholder="اسم الماسح الكامل" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="scanner-password" class="input-field" placeholder="كلمة المرور" autocomplete="off">
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;margin:2px 0 14px;font-size:.86rem;color:var(--text-light);cursor:pointer;"><input type="checkbox" id="scanner-remember" checked> حفظ بيانات الدخول على هذا الجهاز</label>
+            <button class="btn btn-success full-width" onclick="window.auth.loginAsScanner()">
+                <i class="fas fa-sign-in-alt"></i> دخول
+            </button>
+            <button class="btn btn-outline full-width mt-2" onclick="window.ui.closeModal('scanner-login-modal')">إغلاق</button>
+        </div>
+    </div>
+
+    <div id="scanners-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="text-align: center; margin-bottom: 20px; color: var(--vip);">
+                <i class="fas fa-qrcode"></i> إدارة ماسحي التذاكر
+            </h3>
+            <div id="scanners-list" style="max-height: 350px; overflow-y: auto; padding: 5px;"></div>
+            <div style="border-top: 1px solid #eee; margin-top: 15px; padding-top: 15px;">
+                <button class="btn btn-success full-width" onclick="window.auth.openAddScanner()">
+                    <i class="fas fa-plus"></i> إضافة ماسح تذاكر جديد
+                </button>
+            </div>
+            <button class="btn btn-outline full-width mt-2" onclick="window.ui.closeModal('scanners-modal')">إغلاق</button>
+        </div>
+    </div>
+
+    <div id="admins-management-modal" class="modal">
+        <div class="modal-content">
+            <div style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); padding: 25px; color: white; text-align: center; position: relative; overflow: hidden;">
+                <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-user-shield" style="font-size: 1.5rem;"></i>
+                </div>
+                <h3 style="margin: 0; font-size: 1.2rem;">إدارة المشرفين</h3>
+                <p style="margin: 10px 0 0; opacity: 0.9; font-size: 0.85rem;">إضافة وتعديل وحذف حسابات المشرفين</p>
+            </div>
+            <div style="padding: 25px;">
+                <div style="max-height: 350px; overflow-y: auto; margin-bottom: 20px; padding-right: 5px;">
+                    <div id="admins-management-list"></div>
+                </div>
+                <button class="btn full-width" onclick="window.auth.openAddAdminFromDash()" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; padding: 14px; border-radius: 12px; font-weight: 600; margin-bottom: 10px;">
+                    <i class="fas fa-user-plus" style="margin-left: 8px;"></i> إضافة مشرف جديد
+                </button>
+                <button class="btn btn-outline full-width" onclick="window.ui.closeModal('admins-management-modal')" style="border: 2px solid #e5e7eb; color: #6b7280; border-radius: 12px; padding: 12px;">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirm-delete-modal" class="modal">
+        <div class="modal-content" style="width: 400px; max-width: 90%; padding: 0; overflow: hidden; border-radius: 20px; text-align: center;">
+            <div style="background: linear-gradient(135deg, #ef4444, #dc2626); padding: 30px 20px; color: white;">
+                <div style="width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 2rem;"></i>
+                </div>
+                <h3 style="margin: 0; font-size: 1.3rem;">تأكيد الحذف</h3>
+            </div>
+            <div style="padding: 25px;">
+                <p id="delete-confirm-message" style="color: #374151; font-size: 1rem; margin-bottom: 5px;">هل أنت متأكد من حذف هذا العنصر؟</p>
+                <p id="delete-confirm-item" style="color: #6b7280; font-size: 0.9rem; margin-bottom: 20px; font-weight: bold;"></p>
+                <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; gap: 10px; color: #991b1b; font-size: 0.85rem;">
+                        <i class="fas fa-info-circle"></i> <span>هذا الإجراء لا يمكن التراجع عنه</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-outline" style="flex: 1; padding: 12px;" onclick="window.ui.closeModal('confirm-delete-modal')"><i class="fas fa-times"></i> تراجع</button>
+                    <button id="confirm-delete-btn" class="btn" style="flex: 1; padding: 12px; background: #dc2626; color: white;" onclick=""><i class="fas fa-trash-alt"></i> تأكيد الحذف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="logout-confirm-modal" class="modal">
+        <div class="modal-content" style="width: 380px; max-width: 90%; padding: 0; overflow: hidden; border-radius: 24px; text-align: center;">
+            <div style="background: linear-gradient(135deg, #6366f1, #8b5cf6); padding: 35px 25px; color: white; position: relative; overflow: hidden;">
+                <div style="position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                <div style="position: absolute; bottom: -15px; left: -15px; width: 60px; height: 60px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(10px);">
+                    <i class="fas fa-sign-out-alt" style="font-size: 2rem;"></i>
+                </div>
+                <h3 style="margin: 0; font-size: 1.3rem; font-weight: 600;">إغلاق البرنامج</h3>
+            </div>
+            <div style="padding: 30px 25px;">
+                <p style="color: #374151; font-size: 1.05rem; margin-bottom: 8px; font-weight: 500;">هل تريد إغلاق البرنامج؟</p>
+                <p style="color:#64748b;font-size:.86rem;margin-bottom:16px;">سيبقى حسابك محفوظًا ولن تحتاج إلى تسجيل الدخول مرة أخرى.</p>
+                <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 25px;">سيتم إلغاء تفعيل التنبيهات لهذا الحساب</p>
+                <div style="background: #f3f4f6; border-radius: 12px; padding: 15px; margin-bottom: 25px; display: flex; align-items: center; gap: 12px; text-align: right;">
+                    <div id="logout-user-avatar" style="width: 45px; height: 45px; background: linear-gradient(135deg, #10b981, #059669); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem; flex-shrink: 0;">?</div>
+                    <div style="flex: 1; overflow: hidden;">
+                        <div style="font-size: 0.8rem; color: #6b7280;"><i class="fas fa-bell" style="margin-left: 5px; color: #10b981;"></i> التنبيهات مفعّلة</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn" onclick="window.ui.closeModal('logout-confirm-modal')" style="flex: 1; padding: 14px; background: #f3f4f6; color: #374151; border-radius: 12px; font-weight: 600; border: none;"><i class="fas fa-arrow-right" style="margin-left: 8px;"></i> البقاء</button>
+                    <button class="btn" onclick="window.app.confirmLogout()" style="flex: 1; padding: 14px; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border-radius: 12px; font-weight: 600; border: none;"><i class="fas fa-power-off" style="margin-left: 8px;"></i> إغلاق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="reset-system-modal" class="modal">
+        <div class="modal-content" style="width:420px;max-width:92%;padding:0;overflow:hidden;text-align:center;border-radius:22px;">
+            <div style="padding:26px 22px;background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;">
+                <div style="width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);font-size:1.55rem;"><i class="fas fa-triangle-exclamation"></i></div>
+                <h3 style="margin:0;">تصفير النظام</h3>
+            </div>
+            <div style="padding:24px;">
+                <p style="font-weight:700;color:#991b1b;margin:0 0 8px;">سيتم حذف جميع بيانات الندوات نهائيًا</p>
+                <p style="color:#64748b;font-size:.9rem;margin:0 0 18px;line-height:1.8;">يشمل الندوات والحجوزات وقوائم الانتظار والحضور. ستبقى حسابات المشرفين وماسحي التذاكر.</p>
+                <label style="display:block;text-align:right;font-weight:700;margin-bottom:7px;">اكتب «تصفير» للتأكيد</label>
+                <input id="reset-confirm-text" class="input-field" autocomplete="off" placeholder="تصفير" style="text-align:center;margin-bottom:16px;">
+                <div style="display:flex;gap:10px;">
+                    <button class="btn btn-outline" style="flex:1" onclick="window.ui.closeModal('reset-system-modal')">إلغاء</button>
+                    <button id="reset-system-button" class="btn btn-danger" style="flex:1" onclick="window.admin.confirmResetSystem()"><i class="fas fa-trash"></i> حذف الكل</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cancel-booking-modal" class="modal">
+        <div class="modal-content" style="width: 400px; max-width: 90%; padding: 0; overflow: hidden; border-radius: 24px; text-align: center;">
+            <div style="background: linear-gradient(135deg, #ef4444, #dc2626); padding: 35px 25px; color: white; position: relative; overflow: hidden;">
+                <div style="position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                <div style="position: absolute; bottom: -15px; left: -15px; width: 60px; height: 60px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(10px);">
+                    <i class="fas fa-ticket-alt" style="font-size: 2rem;"></i>
+                </div>
+                <h3 style="margin: 0; font-size: 1.3rem; font-weight: 600;">إلغاء الحجز</h3>
+            </div>
+            <div style="padding: 30px 25px;">
+                <p style="color: #374151; font-size: 1.05rem; margin-bottom: 8px; font-weight: 500;">هل أنت متأكد من إلغاء حجزك؟</p>
+                <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 20px;">سيتم تحرير مقعدك ليصبح متاحاً للآخرين</p>
+                <div id="cancel-booking-info" style="background: #fef2f2; border: 2px solid #fecaca; border-radius: 16px; padding: 20px; margin-bottom: 25px;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="width: 55px; height: 55px; background: linear-gradient(135deg, #ef4444, #dc2626); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0;">
+                            <i class="fas fa-chair" style="font-size: 1.5rem;"></i>
+                        </div>
+                        <div style="text-align: right; flex: 1;">
+                            <div id="cancel-seat-number" style="font-size: 1.3rem; font-weight: bold; color: #dc2626;">المقعد: --</div>
+                            <div id="cancel-seminar-title" style="font-size: 0.9rem; color: #6b7280; margin-top: 3px;">اسم الندوة</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 12px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-exclamation-triangle" style="color: #f59e0b; font-size: 1.2rem;"></i>
+                    <span style="color: #92400e; font-size: 0.85rem; text-align: right;">هذا الإجراء لا يمكن التراجع عنه</span>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn" onclick="window.ui.closeModal('cancel-booking-modal')" style="flex: 1; padding: 14px; background: #f3f4f6; color: #374151; border-radius: 12px; font-weight: 600; border: none;"><i class="fas fa-arrow-right" style="margin-left: 8px;"></i> تراجع</button>
+                    <button class="btn" onclick="window.app.confirmCancelBooking()" style="flex: 1; padding: 14px; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border-radius: 12px; font-weight: 600; border: none;"><i class="fas fa-times-circle" style="margin-left: 8px;"></i> تأكيد الإلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="waitlist-modal" class="modal">
+        <div class="modal-content" style="width: 450px; max-width: 95%; padding: 0; overflow: hidden; border-radius: 20px;">
+            <div id="waitlist-modal-header" style="background: linear-gradient(135deg, #f59e0b, #d97706); padding: 25px; color: white; text-align: center;">
+                <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-users" style="font-size: 1.8rem;"></i>
+                </div>
+                <h3 id="waitlist-modal-title" style="margin: 0 0 5px; font-size: 1.2rem;">قائمة الانتظار</h3>
+                <p id="waitlist-seminar-name" style="margin: 0; opacity: 0.9; font-size: 0.9rem;">اسم الندوة</p>
+            </div>
+            <div style="display: flex; border-bottom: 1px solid #e5e7eb;">
+                <div id="waitlist-seats-stat" style="flex: 1; padding: 15px; text-align: center; border-left: 1px solid #e5e7eb;">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #10b981;">0</div>
+                    <div style="font-size: 0.8rem; color: #6b7280;">مقعد متاح</div>
+                </div>
+                <div id="waitlist-total-stat" style="flex: 1; padding: 15px; text-align: center; border-left: 1px solid #e5e7eb;">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #3b82f6;">0</div>
+                    <div style="font-size: 0.8rem; color: #6b7280;">إجمالي المقاعد</div>
+                </div>
+                <div id="waitlist-count-stat" style="flex: 1; padding: 15px; text-align: center;">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #f59e0b;">0</div>
+                    <div style="font-size: 0.8rem; color: #6b7280;">في الانتظار</div>
+                </div>
+            </div>
+            <div style="padding: 20px;">
+                <div id="waitlist-content" style="max-height: 250px; overflow-y: auto;"></div>
+                <div id="waitlist-tip" style="display: none; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 10px; padding: 12px; margin-top: 15px;">
+                    <div style="display: flex; align-items: center; gap: 10px; color: #92400e;">
+                        <i class="fas fa-lightbulb" style="font-size: 1.2rem;"></i>
+                        <div style="font-size: 0.85rem;">المقاعد ممتلئة! يمكنك الانضمام لقائمة الانتظار وسيتم إشعارك عند توفر مقعد.</div>
+                    </div>
+                </div>
+                <button class="btn btn-outline full-width" onclick="window.ui.closeModal('waitlist-modal')" style="margin-top: 15px;">
+                    <i class="fas fa-times"></i> إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="students-import-modal" class="modal">
+        <div class="modal-content" style="width:520px;max-width:94%;padding:0;overflow:hidden;border-radius:22px;">
+            <div style="padding:25px;background:linear-gradient(135deg,#4361ee,#3a0ca3);color:#fff;text-align:center;">
+                <h3 style="margin:0 0 7px;">رفع ملف الطلاب</h3>
+                <p style="margin:0;opacity:.9;font-size:.86rem;">يجب أن يحتوي الملف على اسم الطالب ورقمه الجامعي</p>
+            </div>
+            <div style="padding:24px;">
+                <label class="drop-zone-pro" for="students-file" style="display:block;padding:30px 20px;">
+                    <div class="drop-zone-pro-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                    <div class="drop-zone-pro-text">اختر ملف Word أو Excel</div>
+                    <div style="color:#94a3b8;font-size:.78rem;margin-top:7px;">XLSX، XLS، CSV، DOCX، DOC، TXT، TSV، JSON</div>
+                    <input id="students-file" type="file" hidden accept=".xlsx,.xls,.csv,.docx,.doc,.txt,.tsv,.json" onchange="window.admin.selectStudentsFile(this.files[0])">
+                </label>
+                <div id="students-file-name" style="text-align:center;color:#64748b;font-size:.88rem;margin:14px 0;">لم يُحدد ملف</div>
+                <div id="students-import-result" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:12px;padding:12px;text-align:center;margin-bottom:14px;"></div>
+                <div style="display:flex;gap:10px;">
+                    <button class="btn btn-outline" style="flex:1" onclick="window.ui.closeModal('students-import-modal')">إلغاء</button>
+                    <button id="students-import-button" class="btn btn-success" style="flex:1" onclick="window.admin.importStudentsFile()"><i class="fas fa-save"></i> حفظ القائمة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="add-scanner-modal" class="modal">
+        <div class="modal-content" style="width: 350px;">
+            <h3 style="text-align: center; margin-bottom: 20px; color: var(--vip);">
+                <i class="fas fa-user-plus"></i> إضافة ماسح تذاكر جديد
+            </h3>
+            <div class="input-group">
+                <label>الاسم الكامل للماسح</label>
+                <input type="text" id="new-scanner-fullname" class="input-field" placeholder="أدخل الاسم الكامل" required>
+            </div>
+            <div class="input-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="new-scanner-password" class="input-field" placeholder="6 أحرف على الأقل" required>
+            </div>
+            <button class="btn btn-success full-width" onclick="window.auth.saveNewScanner()">
+                <i class="fas fa-save"></i> حفظ
+            </button>
+            <button class="btn btn-outline full-width mt-2" onclick="window.ui.closeModal('add-scanner-modal'); window.ui.openModal('scanners-modal');">إلغاء</button>
+        </div>
+    </div>
+
+    <div id="admin-login-modal" class="modal">
+        <div class="modal-content" style="width: 350px;">
+            <h3 style="text-align: center; margin-bottom: 20px;">تسجيل دخول</h3>
+            <div class="input-group">
+                <label>معرّف المشرف أو اسمه</label>
+                <input type="text" id="admin-input" class="input-field" placeholder="اسم المشرف" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="admin-pass" class="input-field" autocomplete="off">
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;margin:2px 0 14px;font-size:.86rem;color:var(--text-light);cursor:pointer;"><input type="checkbox" id="admin-remember" checked> حفظ بيانات الدخول على هذا الجهاز</label>
+            <button class="btn btn-primary full-width" onclick="window.auth.login()">دخول للوحة التحكم</button>
+            <button class="btn btn-outline full-width mt-2" onclick="window.ui.closeModal('admin-login-modal')">إغلاق</button>
+        </div>
+    </div>
+
+    <div id="add-admin-modal" class="modal">
+        <div class="modal-content account-create-card" style="width: 350px;">
+            <div class="account-create-icon"><i class="fas fa-user-shield"></i></div>
+            <h3>إضافة مشرف جديد</h3>
+            <p>أنشئ حسابًا آمنًا لإدارة الندوات</p>
+            <div class="input-group">
+                <label>اسم المشرف الكامل</label>
+                <input type="text" id="new-admin-fullname" class="input-field" placeholder="أدخل الاسم الكامل" required>
+            </div>
+            <div class="input-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="new-admin-pass" class="input-field" placeholder="6 أحرف على الأقل" required>
+            </div>
+            <input type="hidden" id="new-admin-role" value="admin">
+            <button class="btn btn-success full-width" onclick="window.auth.saveNewAdmin()">حفظ المشرف</button>
+            <button class="btn btn-outline full-width mt-2" onclick="window.ui.closeModal('add-admin-modal')">إلغاء</button>
+        </div>
+    </div>
+
+    <div id="edit-admin-modal" class="modal">
+        <div class="modal-content" style="width: 400px; max-width: 95%; padding: 0; overflow: hidden; border-radius: 20px;">
+            <div style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); padding: 25px; color: white; text-align: center;">
+                <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-user-edit" style="font-size: 1.5rem;"></i>
+                </div>
+                <h3 style="margin: 0; font-size: 1.2rem;">تعديل بيانات المشرف</h3>
+            </div>
+            <div style="padding: 25px;">
+                <input type="hidden" id="edit-admin-original">
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151; font-size: 0.9rem;">
+                        <i class="fas fa-user" style="margin-left: 8px; color: #3b82f6;"></i> اسم المستخدم
+                    </label>
+                    <input type="text" id="edit-admin-username" class="input-field" style="padding: 14px; border-radius: 10px; border: 2px solid #e5e7eb;">
+                </div>
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151; font-size: 0.9rem;">
+                        <i class="fas fa-lock" style="margin-left: 8px; color: #f59e0b;"></i> كلمة المرور الجديدة
+                    </label>
+                    <input type="password" id="edit-admin-pass" class="input-field" placeholder="اتركه فارغاً للإبقاء على كلمة المرور الحالية" style="padding: 14px; border-radius: 10px; border: 2px solid #e5e7eb;">
+                </div>
+                <button class="btn full-width" onclick="window.admin.saveEditAdmin()" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; padding: 14px; border-radius: 12px; font-weight: 600; margin-bottom: 10px;">
+                    <i class="fas fa-save" style="margin-left: 8px;"></i> حفظ التعديلات
+                </button>
+                <button class="btn btn-outline full-width" onclick="window.ui.closeModal('edit-admin-modal')" style="border: 2px solid #e5e7eb; color: #6b7280; border-radius: 12px; padding: 12px;">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-scanner-modal" class="modal">
+        <div class="modal-content" style="width: 400px; max-width: 95%; padding: 0; overflow: hidden; border-radius: 20px;">
+            <div style="background: linear-gradient(135deg, #8b5cf6, #6366f1); padding: 25px; color: white; text-align: center;">
+                <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-qrcode" style="font-size: 1.5rem;"></i>
+                </div>
+                <h3 style="margin: 0; font-size: 1.2rem;">تعديل بيانات ماسح التذاكر</h3>
+            </div>
+            <div style="padding: 25px;">
+                <input type="hidden" id="edit-scanner-original">
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151; font-size: 0.9rem;">
+                        <i class="fas fa-user" style="margin-left: 8px; color: #8b5cf6;"></i> اسم المستخدم
+                    </label>
+                    <input type="text" id="edit-scanner-username" class="input-field" style="padding: 14px; border-radius: 10px; border: 2px solid #e5e7eb;">
+                </div>
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151; font-size: 0.9rem;">
+                        <i class="fas fa-id-card" style="margin-left: 8px; color: #10b981;"></i> الاسم الكامل
+                    </label>
+                    <input type="text" id="edit-scanner-fullname" class="input-field" placeholder="الاسم الكامل للعرض" style="padding: 14px; border-radius: 10px; border: 2px solid #e5e7eb;">
+                </div>
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151; font-size: 0.9rem;">
+                        <i class="fas fa-lock" style="margin-left: 8px; color: #f59e0b;"></i> كلمة المرور الجديدة
+                    </label>
+                    <input type="password" id="edit-scanner-pass" class="input-field" placeholder="اتركه فارغاً للإبقاء على كلمة المرور الحالية" style="padding: 14px; border-radius: 10px; border: 2px solid #e5e7eb;">
+                </div>
+                <button class="btn full-width" onclick="window.auth.saveEditScanner()" style="background: linear-gradient(135deg, #8b5cf6, #6366f1); color: white; padding: 14px; border-radius: 12px; font-weight: 600; margin-bottom: 10px;">
+                    <i class="fas fa-save" style="margin-left: 8px;"></i> حفظ التعديلات
+                </button>
+                <button class="btn btn-outline full-width" onclick="window.ui.closeModal('edit-scanner-modal')" style="border: 2px solid #e5e7eb; color: #6b7280; border-radius: 12px; padding: 12px;">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="add-seminar-modal" class="modal">
+        <div class="modal-content" style="width: 500px; max-width: 95%; padding: 0; overflow: hidden; border-radius: 20px;">
+            <div id="seminar-modal-header" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); padding: 14px 18px; color: white; text-align: center;">
+                <h3 id="seminar-modal-title" style="margin:0;font-size:1.08rem;">إضافة ندوة جديدة</h3>
+            </div>
+
+            <input type="hidden" id="edit-seminar-id">
+            
+            <div style="padding: 25px;">
+                <div class="modern-input-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151; font-size: 0.9rem;">
+                        <i class="fas fa-heading" style="margin-left: 8px; color: #3b82f6;"></i> عنوان الندوة
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="text" id="new-title" class="modern-input" placeholder="أدخل عنوان الندوة">
+                        <i class="fas fa-microphone-alt"></i>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 12px; margin-bottom: 15px;">
+                    <div style="flex: 1;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151; font-size: 0.9rem;">
+                            <i class="fas fa-calendar-alt" style="margin-left: 8px; color: #10b981;"></i> التاريخ
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="date" id="new-date" class="modern-input">
+                            <i class="far fa-calendar-alt"></i>
+                        </div>
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151; font-size: 0.9rem;">
+                            <i class="fas fa-clock" style="margin-left: 8px; color: #f59e0b;"></i> الوقت
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="time" id="new-time" class="modern-input">
+                            <i class="far fa-clock"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 12px; margin-bottom: 15px;">
+                    <div style="flex: 1;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151; font-size: 0.9rem;">
+                            <i class="fas fa-map-marker-alt" style="margin-left: 8px; color: #ef4444;"></i> المكان
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="new-loc" class="modern-input" placeholder="مكان الندوة">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151; font-size: 0.9rem;">
+                            <i class="fas fa-user-tie" style="margin-left: 8px; color: #8b5cf6;"></i> المحاضر
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="new-speaker" class="modern-input" placeholder="اسم المحاضر">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modern-input-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151; font-size: 0.9rem;">
+                        <i class="fas fa-align-right" style="margin-left: 8px; color: #06b6d4;"></i> وصف الندوة
+                    </label>
+                    <div class="input-wrapper">
+                        <textarea id="new-desc" class="modern-input" rows="3" placeholder="أدخل وصفاً مختصراً للندوة" style="resize: vertical;"></textarea>
+                        <i class="fas fa-align-right"></i>
+                    </div>
+                </div>
+
+                <!-- Real attachment upload -->
+                <div class="modern-input-group" style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #374151; font-size: 0.9rem;">
+                        <i class="fas fa-paperclip" style="margin-left: 8px; color: #ec4899;"></i> المرفق (اختياري)
+                    </label>
+                    <div class="drop-zone-pro compact" id="drop-zone-area" onclick="document.getElementById('new-file').click()">
+                        <div class="drop-zone-pro-text">اسحب الملف هنا أو اختره من الهاتف</div>
+                        <input type="file" id="new-file" accept=".pdf,.png,.jpg,.jpeg,.pptx" hidden>
+                        <button type="button" class="file-pick-button" onclick="event.stopPropagation();document.getElementById('new-file').click()"><i class="fas fa-folder-open"></i> اختيار ملف</button>
+                        <div id="selected-file-name" class="selected-file-name">لم يُحدد ملف</div>
+                        <div class="drop-zone-pro-hint">
+                            PDF أو صورة أو PowerPoint — حتى 10MB
+                        </div>
+                    </div>
+                    <input type="url" id="new-link" class="drop-zone-pro-input attachment-link-small" placeholder="أو ألصق رابطًا مباشرًا" dir="ltr">
+                </div>
+                
+                <div class="modern-actions seminar-form-actions">
+                    <button class="btn-modern btn-modern-primary" onclick="window.admin.saveSeminar()">
+                        <i class="fas fa-save" style="margin-left: 8px;"></i> حفظ ونشر
+                    </button>
+                    <button id="seminar-vip-choice" type="button" class="btn-modern seminar-vip-choice" onclick="window.admin.toggleNewSeminarVip()">
+                        <input type="checkbox" id="new-use-vip" hidden>
+                        <i class="fas fa-crown"></i> <span id="seminar-vip-choice-text">بدون VIP</span>
+                    </button>
+                    <button class="btn-modern btn-modern-outline" onclick="window.ui.closeModal('add-seminar-modal')">
+                        إغلاق
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="booking-modal" class="modal">
+        <div class="modal-content modern-modal-content">
+            <div class="modern-modal-header header-booking">
+                <div class="modern-modal-icon"><i class="fas fa-check-circle"></i></div>
+                <h3 class="modern-modal-title">تأكيد الحجز</h3>
+            </div>
+            
+            <div class="seat-badge-container">
+                <div class="seat-badge">
+                    <span class="seat-badge-label">رقم المقعد</span>
+                    <input type="text" id="bk-seat" readonly style="display:none;"> 
+                    <span class="seat-badge-number" id="bk-seat-display">--</span>
+                </div>
+            </div>
+
+            <div class="modern-form-body">
+                <div class="modern-input-group">
+                    <label>الاسم الثلاثي</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="bk-name" class="modern-input" placeholder="اكتب اسمك الكامل هنا">
+                        <i class="far fa-user"></i>
+                    </div>
+                </div>
+                
+                <div class="modern-input-group">
+                    <label>الرقم الجامعي (ID)</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="bk-id" class="modern-input" placeholder="2023..." inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="modern-input-group">
+                        <label>القسم</label>
+                        <div class="input-wrapper">
+                            <select id="bk-dept" class="modern-input">
+                                <option>علوم الحاسوب</option>
+                                <option>هندسة البرمجيات</option>
+                                <option>الأمن السيبراني</option>
+                                <option>الذكاء الاصطناعي</option>
+                            </select>
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                    </div>
+                    <div class="modern-input-group">
+                        <label>المرحلة</label>
+                        <div class="input-wrapper">
+                            <select id="bk-level" class="modern-input">
+                                <option>المرحلة الأولى</option>
+                                <option>المرحلة الثانية</option>
+                                <option>المرحلة الثالثة</option>
+                                <option>المرحلة الرابعة</option>
+                            </select>
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modern-actions">
+                    <button class="btn-modern btn-modern-primary" onclick="window.app.confirmBooking()">
+                        تأكيد وحجز <i class="fas fa-check"></i>
+                    </button>
+                    <button class="btn-modern btn-modern-outline" onclick="window.ui.closeModal('booking-modal')">
+                        إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="seat-limit-modal" class="modal">
+        <div class="modal-content seat-limit-card">
+            <div class="seat-limit-icon"><i class="fas fa-chair"></i></div>
+            <h3>لديك حجز بالفعل</h3>
+            <p>يسمح بحجز مقعد واحد فقط من هذا الهاتف.</p>
+            <strong id="seat-limit-current">مقعدك الحالي</strong>
+            <button class="btn btn-primary full-width" onclick="window.ui.closeModal('seat-limit-modal')">حسنًا</button>
+        </div>
+    </div>
+
+    <div id="edit-booking-modal" class="modal">
+        <div class="modal-content modern-modal-content edit-theme">
+            <div class="modern-modal-header header-edit">
+                <div class="modern-modal-icon"><i class="fas fa-user-edit"></i></div>
+                <h3 class="modern-modal-title">تعديل البيانات</h3>
+            </div>
+
+            <div class="seat-badge-container">
+                <div class="seat-badge">
+                    <span class="seat-badge-label">المقعد الحالي</span>
+                    <input type="text" id="edit-seat" readonly style="display:none;">
+                    <span class="seat-badge-number" id="edit-seat-display">--</span>
+                </div>
+            </div>
+
+            <div class="modern-form-body">
+                <div class="modern-input-group">
+                    <label>الاسم الثلاثي</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="edit-name" class="modern-input">
+                        <i class="far fa-user"></i>
+                    </div>
+                </div>
+
+                <div class="modern-input-group">
+                    <label>الرقم الجامعي</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="edit-id" class="modern-input" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="modern-input-group">
+                        <label>القسم</label>
+                        <div class="input-wrapper">
+                            <select id="edit-dept" class="modern-input">
+                                <option>علوم الحاسوب</option>
+                                <option>هندسة البرمجيات</option>
+                                <option>الأمن السيبراني</option>
+                                <option>الذكاء الاصطناعي</option>
+                            </select>
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                    </div>
+                    <div class="modern-input-group">
+                        <label>المرحلة</label>
+                        <div class="input-wrapper">
+                            <select id="edit-level" class="modern-input">
+                                <option>المرحلة الأولى</option>
+                                <option>المرحلة الثانية</option>
+                                <option>المرحلة الثالثة</option>
+                                <option>المرحلة الرابعة</option>
+                            </select>
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modern-actions">
+                    <button class="btn-modern btn-modern-warning" onclick="window.app.saveEdit()">
+                        حفظ التعديلات <i class="fas fa-save"></i>
+                    </button>
+                    <button class="btn-modern btn-modern-outline" onclick="window.ui.closeModal('edit-booking-modal')">
+                        إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="ticket-modal" class="modal">
+        <div class="modal-content">
+            <div class="ticket-modal-body">
+                <div id="ticket-content"></div>
+                <div class="ticket-buttons">
+                    <button class="btn-ticket-save" onclick="window.app.saveTicketToPhone()">
+                        <i class="fas fa-mobile-alt"></i> حفظ الصورة
+                    </button>
+                    <button class="btn-ticket-close" onclick="window.ui.closeModal('ticket-modal')">
+                        <i class="fas fa-times"></i> إغلاق
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="/src/app.js"></script>
+    <script>
+        if (!window.Capacitor?.isNativePlatform?.() && 'serviceWorker' in navigator) {
+            const localDevelopment = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+            window.addEventListener('load', async () => {
+                if (localDevelopment) {
+                    const registrations = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(registrations.map(registration => registration.unregister()));
+                    if ('caches' in window) await Promise.all((await caches.keys()).map(name => caches.delete(name)));
+                    return;
+                }
+                navigator.serviceWorker.register('./sw.js');
+            });
+        }
+    </script>
+</body>
+</html>

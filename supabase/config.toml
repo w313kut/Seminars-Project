@@ -1,0 +1,19 @@
+project_id = "university-seminars"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["https://localhost", "capacitor://localhost"]
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"

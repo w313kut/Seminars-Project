@@ -1,0 +1,38 @@
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+(async () => {
+  const baseUrl = process.env.PERF_URL || 'http://127.0.0.1:4173/';
+  const outputDir = path.resolve(process.env.PERF_OUTPUT || 'performance-results/hall');
+  const observeMs = Number(process.env.PERF_HALL_MS ?? 20000);
+  fs.mkdirSync(outputDir, { recursive: true });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.PERF_BROWSER || chromium.executablePath(), args: ['--disable-gpu', '--disable-software-rasterizer'] });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ar-IQ' });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 50 * 1024, uploadThroughput: 50 * 1024, connectionType: 'cellular3g' });
+  let requests = 0;
+  page.on('request', request => { if (/supabase|rest\/v1|rpc\//.test(request.url())) requests++; });
+  await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.waitForFunction(() => document.getElementById('loader')?.style.display === 'none', null, { timeout: 30000 });
+  await page.evaluate(() => window.app.viewSeminars());
+  await page.waitForSelector('.seminar-card', { timeout: 30000 });
+  await page.locator('.seminar-card').first().click();
+  await page.locator('[onclick="window.app.enterHall()"]').click();
+  await page.waitForSelector('#hall-view.active .seat', { timeout: 30000 });
+  await page.evaluate(() => { window.__hallFirstSeat = document.querySelector('#hall-view .seat'); });
+  await page.screenshot({ path: path.join(outputDir, 'hall-light.png'), fullPage: true });
+  const requestsAtHallStart = requests;
+  await page.waitForTimeout(observeMs);
+  const hallRequests = requests - requestsAtHallStart;
+  const firstSeatPreserved = await page.evaluate(() => window.__hallFirstSeat === document.querySelector('#hall-view .seat'));
+  await page.evaluate(() => window.ui.toggleDarkMode());
+  await page.screenshot({ path: path.join(outputDir, 'hall-dark.png'), fullPage: true });
+  const result = { observeMs, hallRequests, estimatedRequestsPerMinute: Math.round(hallRequests * 60000 / observeMs), firstSeatPreserved };
+  fs.writeFileSync(path.join(outputDir, 'metrics.json'), JSON.stringify(result, null, 2));
+  console.log(JSON.stringify(result));
+  await browser.close();
+})().catch(error => { console.error(error); process.exitCode = 1; });
