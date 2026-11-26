@@ -1384,5 +1384,34 @@
             });
         }
     </script>
+    <!-- iOS Smart Install Banner -->
+    <div id="ios-install-banner" style="display:none; position:fixed; bottom:20px; left:20px; right:20px; z-index:99999; background:rgba(255,255,255,0.96); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-radius:18px; box-shadow:0 10px 30px rgba(0,0,0,0.25); border:1px solid rgba(0,0,0,0.1); padding:16px; font-family:'Tajawal', sans-serif; direction:rtl; text-align:center;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <img src="./seminars-icon.png" style="width:40px; height:40px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.15);" alt="Icon">
+                <div style="text-align:right;">
+                    <div style="font-weight:bold; font-size:15px; color:#1f2937;">تثبيت تطبيق الندوات</div>
+                    <div style="font-size:12px; color:#6b7280;">لتشغيل التطبيق كنافذة مستقلة وسريعة على الآيفون</div>
+                </div>
+            </div>
+            <button onclick="document.getElementById('ios-install-banner').style.display='none'" style="background:none; border:none; font-size:22px; color:#9ca3af; cursor:pointer; padding:5px;">&times;</button>
+        </div>
+        <div style="background:#f3f4f6; border-radius:12px; padding:10px 12px; font-size:13px; color:#374151; line-height:1.6; text-align:right;">
+            1. اضغط على زر المشاركة بالأسفل <strong>[ ⬆️ ]</strong><br>
+            2. انزل واختر <strong>"إضافة إلى الشاشة الرئيسية"</strong> (Add to Home Screen) ➕
+        </div>
+    </div>
+    <script>
+        (function() {
+            const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
+            const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+            if (isIos && !isStandalone) {
+                setTimeout(function() {
+                    const banner = document.getElementById('ios-install-banner');
+                    if (banner) banner.style.display = 'block';
+                }, 1500);
+            }
+        })();
+    </script>
 </body>
 </html>
