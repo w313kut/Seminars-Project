@@ -34,6 +34,9 @@ jobs:
         run: npm ci || npm install
 
       - name: Build web app
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://zqyepwvaqzfplqabdlwc.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_HnmOyAuuvcKGAf5swWFCIQ_jwKElDBw' }}
         run: npm run build
 
       - name: Setup Pages
