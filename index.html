@@ -48,6 +48,8 @@
         body.dark-mode .data-table tr:hover td { background: #2a2a2a; }
         body.dark-mode .account-item { background: #2c2c2c; border-color: #444; }
         body.dark-mode .account-item:hover { background: #333; }
+        body.dark-mode #students-file-card { background: #252525 !important; border-color: #3f3f46 !important; }
+        body.dark-mode #students-file-title { color: #f1f5f9 !important; }
 
         .scanned-highlight { border: 3px solid #007bff !important; box-shadow: 0 0 15px #007bff !important; transform: scale(1.1); z-index: 20; position: relative; }
         .scanned-highlight::after { content:''; position:absolute; inset:-3px; border-radius:inherit; pointer-events:none; box-shadow:0 0 0 10px rgba(0,123,255,.7); animation:pulse-blue 1s infinite; will-change:transform,opacity; }
@@ -964,6 +966,20 @@
                     <input id="students-file" type="file" hidden accept=".xlsx,.xls,.csv,.docx,.doc,.txt,.tsv,.json" onchange="window.admin.selectStudentsFile(this.files[0])">
                 </label>
                 <div id="students-file-name" style="text-align:center;color:#64748b;font-size:.88rem;margin:14px 0;">لم يُحدد ملف</div>
+                <div id="students-file-card" style="display:none;align-items:center;justify-content:space-between;gap:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:12px 14px;margin:14px 0;">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                        <div style="width:38px;height:38px;border-radius:10px;background:#e0e7ff;color:#4338ca;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.05rem;">
+                            <i class="fas fa-file-excel"></i>
+                        </div>
+                        <div style="min-width:0;text-align:right;">
+                            <div id="students-file-title" style="font-weight:700;font-size:.9rem;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                            <div id="students-file-meta" style="font-size:.76rem;color:#10b981;font-weight:600;margin-top:2px;"></div>
+                        </div>
+                    </div>
+                    <button id="students-remove-button" type="button" onclick="window.admin.removeStudentsFile()" style="border:none;background:#fee2e2;color:#dc2626;border-radius:10px;padding:8px 12px;font-family:inherit;font-weight:700;font-size:.8rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
+                        <i class="fas fa-trash-alt"></i> إزالة
+                    </button>
+                </div>
                 <div id="students-import-result" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:12px;padding:12px;text-align:center;margin-bottom:14px;"></div>
                 <div style="display:flex;gap:10px;">
                     <button class="btn btn-outline" style="flex:1" onclick="window.ui.closeModal('students-import-modal')">إلغاء</button>

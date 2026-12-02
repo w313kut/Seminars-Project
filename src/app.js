@@ -364,9 +364,93 @@ async function parseStudentsFile(file){
 
 window.admin = {
   async initDashboard(){if(dashboardInitPromise)return dashboardInitPromise;dashboardInitPromise=(async()=>{try{await Promise.all([loadSeminars(),this.renderAdminManagementList()]);currentSeminar=seminars[0]||null;if(currentSeminar)hallBookings=await staffBookings();else hallBookings=[];show('admin-view');this.renderSeminarsList();renderAdminTable();renderCharts();}catch(e){ui.showToast(errText(e),'error');}})();try{return await dashboardInitPromise;}finally{dashboardInitPromise=null;}},
-  openStudentsImport(){selectedStudentsFile=null;if($('students-file'))$('students-file').value='';setText('students-file-name','لم يُحدد ملف');const result=$('students-import-result');if(result)result.style.display='none';ui.openModal('students-import-modal');},
-  selectStudentsFile(file){selectedStudentsFile=file||null;setText('students-file-name',file?file.name:'لم يُحدد ملف');},
-  async importStudentsFile(){const button=$('students-import-button');try{if(!selectedStudentsFile)throw new Error('اختر ملف الطلاب أولًا');button.disabled=true;button.innerHTML='<i class="fas fa-spinner fa-spin"></i> جاري قراءة الملف';const students=await parseStudentsFile(selectedStudentsFile);if(!students.length)throw new Error('لم أجد أسماء وأرقامًا جامعية صالحة في الملف');button.innerHTML='<i class="fas fa-spinner fa-spin"></i> جاري حفظ القائمة';const imported=await call('import_allowed_students',{p_students:students});const result=$('students-import-result');if(result){result.textContent=`تم حفظ ${imported} طالب بنجاح`;result.style.display='block';}ui.showToast(`تم حفظ ${imported} طالب`,'success');selectedStudentsFile=null;}catch(e){ui.showToast(errText(e),'error');}finally{button.disabled=false;button.innerHTML='<i class="fas fa-save"></i> حفظ القائمة';}},
+  async loadSavedStudentsInfo(){
+    try{
+      const [{count},{data:logs}]=await Promise.all([
+        supabase.from('allowed_students').select('id',{count:'exact',head:true}),
+        supabase.from('audit_log').select('action,metadata,created_at').eq('entity_type','allowed_students').order('created_at',{ascending:false}).limit(1)
+      ]);
+      const localMeta=(()=>{try{return JSON.parse(localStorage.getItem('seminars-students-file-meta')||'null');}catch{return null;}})();
+      if(!count){
+        localStorage.removeItem('seminars-students-file-meta');
+        return null;
+      }
+      const lastLog=logs?.[0];
+      const fileName=(lastLog?.action==='import_students'&&lastLog?.metadata?.file_name)||localMeta?.file_name||'قائمة الطلاب المعتمدة';
+      const info={file_name:fileName,count};
+      localStorage.setItem('seminars-students-file-meta',JSON.stringify(info));
+      return info;
+    }catch{
+      try{return JSON.parse(localStorage.getItem('seminars-students-file-meta')||'null');}catch{return null;}
+    }
+  },
+  renderStudentsFileStatus(savedInfo=null){
+    const emptyEl=$('students-file-name'),cardEl=$('students-file-card'),titleEl=$('students-file-title'),metaEl=$('students-file-meta');
+    if(!cardEl||!emptyEl)return;
+    if(selectedStudentsFile){
+      emptyEl.style.display='none';
+      cardEl.style.display='flex';
+      if(titleEl)titleEl.textContent=selectedStudentsFile.name;
+      if(metaEl){metaEl.textContent='ملف محدد — اضغط "حفظ القائمة" لرفعه';metaEl.style.color='#2563eb';}
+      return;
+    }
+    if(savedInfo&&savedInfo.count>0){
+      emptyEl.style.display='none';
+      cardEl.style.display='flex';
+      if(titleEl)titleEl.textContent=savedInfo.file_name||'قائمة الطلاب المعتمدة';
+      if(metaEl){metaEl.textContent=`مرفوع ومحفوظ بنجاح (${savedInfo.count} طالب)`;metaEl.style.color='#10b981';}
+      return;
+    }
+    cardEl.style.display='none';
+    emptyEl.style.display='block';
+    emptyEl.textContent='لم يُحدد ملف';
+  },
+  async openStudentsImport(){
+    selectedStudentsFile=null;
+    if($('students-file'))$('students-file').value='';
+    const result=$('students-import-result');if(result)result.style.display='none';
+    this.renderStudentsFileStatus(null);
+    ui.openModal('students-import-modal');
+    const savedInfo=await this.loadSavedStudentsInfo();
+    if(!selectedStudentsFile)this.renderStudentsFileStatus(savedInfo);
+  },
+  selectStudentsFile(file){
+    selectedStudentsFile=file||null;
+    if(selectedStudentsFile)this.renderStudentsFileStatus(null);
+    else this.loadSavedStudentsInfo().then(info=>this.renderStudentsFileStatus(info));
+  },
+  async removeStudentsFile(){
+    if(selectedStudentsFile){
+      selectedStudentsFile=null;
+      if($('students-file'))$('students-file').value='';
+      const savedInfo=await this.loadSavedStudentsInfo();
+      this.renderStudentsFileStatus(savedInfo);
+      return;
+    }
+    if(!confirm('هل تريد إزالة ملف الطلاب المرفوع من النظام؟'))return;
+    const btn=$('students-remove-button');
+    try{
+      if(btn){btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> جاري الإزالة';}
+      let cleared=false;
+      try{
+        await call('clear_allowed_students');
+        cleared=true;
+      }catch(rpcErr){
+        const {error}=await supabase.from('allowed_students').delete().not('id','is',null);
+        if(error)throw rpcErr;
+        cleared=true;
+      }
+      if(cleared){
+        localStorage.removeItem('seminars-students-file-meta');
+        if($('students-file'))$('students-file').value='';
+        const result=$('students-import-result');if(result)result.style.display='none';
+        this.renderStudentsFileStatus(null);
+        ui.showToast('تمت إزالة ملف الطلاب بنجاح','success');
+      }
+    }catch(e){ui.showToast(errText(e),'error');}
+    finally{if(btn){btn.disabled=false;btn.innerHTML='<i class="fas fa-trash-alt"></i> إزالة';}}
+  },
+  async importStudentsFile(){const button=$('students-import-button');try{if(!selectedStudentsFile)throw new Error('اختر ملف الطلاب أولًا');const fileName=selectedStudentsFile.name;button.disabled=true;button.innerHTML='<i class="fas fa-spinner fa-spin"></i> جاري قراءة الملف';const students=await parseStudentsFile(selectedStudentsFile);if(!students.length)throw new Error('لم أجد أسماء وأرقامًا جامعية صالحة في الملف');button.innerHTML='<i class="fas fa-spinner fa-spin"></i> جاري حفظ القائمة';let imported;try{imported=await call('import_allowed_students',{p_students:students,p_file_name:fileName});}catch{imported=await call('import_allowed_students',{p_students:students});}const savedInfo={file_name:fileName,count:imported};localStorage.setItem('seminars-students-file-meta',JSON.stringify(savedInfo));const result=$('students-import-result');if(result){result.textContent=`تم حفظ ${imported} طالب بنجاح`;result.style.display='block';}ui.showToast(`تم حفظ ${imported} طالب`,'success');selectedStudentsFile=null;if($('students-file'))$('students-file').value='';this.renderStudentsFileStatus(savedInfo);}catch(e){ui.showToast(errText(e),'error');}finally{button.disabled=false;button.innerHTML='<i class="fas fa-save"></i> حفظ القائمة';}},
   renderSeminarsList(){const c=$('admin-seminars-list');if(!c)return;setHTML(c,seminars.map(s=>`<div class="admin-seminar-item ${s.id===currentSeminar?.id?'active':''}"><div class="seminar-row-main" onclick="window.admin.selectSeminarForDisplay('${s.id}')"><strong>${esc(s.title)}</strong><div>${esc(s.event_date)}</div></div><div class="seminar-row-actions"><button class="edit-btn-pro" onclick="window.admin.openEditSeminar('${s.id}')"><i class="fas fa-pen"></i><span>تعديل</span></button><button class="delete-btn-pro" onclick="window.admin.deleteSeminar('${s.id}')"><i class="fas fa-trash"></i><span>حذف</span></button></div></div>`).join(''));},
   async selectSeminarForDisplay(id){currentSeminar=seminars.find(s=>s.id===id);hallBookings=await staffBookings(id);this.renderSeminarsList();renderAdminTable();renderCharts();},
   setNewSeminarVip(enabled){const input=$('new-use-vip'),button=$('seminar-vip-choice');if(input)input.checked=!!enabled;button?.classList.toggle('active',!!enabled);setText('seminar-vip-choice-text',enabled?'مقاعد VIP':'بدون VIP');},
