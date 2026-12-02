@@ -1229,7 +1229,7 @@
                 <div class="modern-input-group">
                     <label>الرقم الجامعي (ID)</label>
                     <div class="input-wrapper">
-                        <input type="text" id="bk-id" class="modern-input" placeholder="2023..." inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        <input type="text" id="bk-id" class="modern-input" placeholder="2023..." inputmode="numeric" oninput="this.value = this.value.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776)).replace(/[^0-9a-zA-Z_-]/g, '')">
                         <i class="fas fa-id-card"></i>
                     </div>
                 </div>

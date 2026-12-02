@@ -299,20 +299,45 @@ function renderCharts(){
   if($('deptChart'))charts.d=new Chart($('deptChart'),{type:'bar',data:{labels:Object.keys(deps),datasets:[{label:'الحجوزات',data:Object.values(deps),backgroundColor:'#4cc9f0'}]}});
 }
 
+function toAsciiDigits(text){
+  return String(text??'').replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-1776));
+}
+function normalizeArNameKey(text){
+  return toAsciiDigits(text).replace(/[\u064B-\u065F\u0670\u0640\u200B-\u200F\u202A-\u202E\uFEFF]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').replace(/عبد\s+ال/g,'عبدال').trim().toLowerCase();
+}
 function studentRowsToRecords(rows){
-  const clean=rows.map(row=>(Array.isArray(row)?row:[row]).map(cell=>String(cell??'').trim()).filter(Boolean)).filter(row=>row.length);
+  const clean=rows.map(row=>(Array.isArray(row)?row:[row]).map(cell=>String(cell??'').replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g,'').trim())).filter(row=>row.some(Boolean));
   const headerIndex=clean.findIndex(row=>row.some(cell=>/الاسم|اسم الطالب|name/i.test(cell))&&row.some(cell=>/الرقم|الجامعي|student.?id|^id$/i.test(cell)));
-  let nameColumn=-1,idColumn=-1,start=0;
-  if(headerIndex>=0){const header=clean[headerIndex];nameColumn=header.findIndex(cell=>/الاسم|اسم الطالب|name/i.test(cell));idColumn=header.findIndex(cell=>/الرقم|الجامعي|student.?id|^id$/i.test(cell));start=headerIndex+1;}
+  let nameColumn=-1,idColumn=-1,seqColumn=-1,start=0;
+  if(headerIndex>=0){
+    const header=clean[headerIndex];
+    nameColumn=header.findIndex(cell=>/الاسم|اسم الطالب|name/i.test(cell));
+    idColumn=header.findIndex(cell=>/الرقم|الجامعي|student.?id|^id$/i.test(cell));
+    seqColumn=header.findIndex(cell=>/^#$|^ت$|^ت\.?$|^التسلسل$|^no\.?$|^num$/i.test(cell));
+    start=headerIndex+1;
+  }
   const records=[];
   for(const row of clean.slice(start)){
-    let full_name=nameColumn>=0?row[nameColumn]:'';
-    let student_id=idColumn>=0?row[idColumn]:'';
-    if(!full_name||!student_id){const candidate=row.find(cell=>/^[\p{L}\d_-]{2,40}$/u.test(cell)&&/\d/.test(cell));student_id=student_id||candidate||'';full_name=full_name||row.find(cell=>cell!==student_id&&/[\p{L}]/u.test(cell)&&cell.length>=2)||'';}
-    full_name=String(full_name||'').replace(/\s+/g,' ').trim();student_id=String(student_id||'').trim();
-    if(full_name&&student_id&&!/الاسم|name/i.test(full_name)&&!/الرقم|الجامعي|student.?id/i.test(student_id))records.push({full_name,student_id});
+    let full_name=nameColumn>=0?(row[nameColumn]||''):'';
+    let student_id=idColumn>=0?(row[idColumn]||''):'';
+    if(!full_name||!student_id){
+      const cells=row.map((c,idx)=>({c:toAsciiDigits(c),raw:c,idx})).filter(x=>x.c&&x.idx!==seqColumn);
+      if(!student_id){
+        const candidate=cells.filter(x=>/^[\p{L}\d_-]{2,40}$/u.test(x.c)&&/\d/.test(x.c)).sort((a,b)=>b.c.length-a.c.length)[0];
+        student_id=candidate?.c||'';
+      }
+      if(!full_name){
+        const nameCand=cells.find(x=>x.c!==student_id&&/[\p{L}]/u.test(x.raw)&&x.raw.length>=2);
+        full_name=nameCand?.raw||'';
+      }
+    }
+    full_name=String(full_name||'').replace(/\s+/g,' ').trim();
+    student_id=toAsciiDigits(student_id||'').replace(/\s+/g,'').trim();
+    if(full_name&&student_id&&!/الاسم|name/i.test(full_name)&&!/الرقم|الجامعي|student.?id/i.test(student_id)){
+      records.push({full_name,student_id});
+    }
   }
-  return [...new Map(records.map(record=>[record.student_id.toLocaleLowerCase('ar'),record])).values()];
+  return [...new Map(records.map(record=>[`${record.student_id.toLowerCase()}::${normalizeArNameKey(record.full_name)}`,record])).values()];
 }
 async function parseStudentsFile(file){
   const extension=file.name.split('.').pop()?.toLowerCase();
@@ -348,7 +373,7 @@ window.admin = {
   toggleNewSeminarVip(){this.setNewSeminarVip(!$('new-use-vip')?.checked);},
   openAddSeminar(){selectedAttachmentFile=null;['edit-seminar-id','new-title','new-date','new-time','new-loc','new-speaker','new-desc','new-link','new-file'].forEach(id=>{if($(id))$(id).value='';});this.setNewSeminarVip(false);setText('selected-file-name','لم يُحدد ملف');ui.openModal('add-seminar-modal');},
   openEditSeminar(id){const s=seminars.find(x=>x.id===id);if(!s)return;selectedAttachmentFile=null;$('edit-seminar-id').value=s.id;$('new-title').value=s.title;$('new-date').value=s.event_date;$('new-time').value=s.event_time?.slice(0,5);$('new-loc').value=s.location;$('new-speaker').value=s.speaker;$('new-desc').value=s.description;$('new-link').value=s.attachment_url||'';this.setNewSeminarVip(s.use_vip_layout!==false);setText('selected-file-name',s.attachment_url?'يوجد مرفق محفوظ':'لم يُحدد ملف');ui.openModal('add-seminar-modal');},
-  async saveSeminar(){try{let id=value('edit-seminar-id'),saved,isNew=!id;let row={title:value('new-title'),event_date:value('new-date'),event_time:value('new-time'),location:value('new-loc'),speaker:value('new-speaker'),description:value('new-desc'),attachment_url:value('new-link')||null,use_vip_layout:!!$('new-use-vip')?.checked,created_by:session.user.id};if(id){delete row.created_by;if(selectedAttachmentFile)row.attachment_url=(await uploadAttachment(selectedAttachmentFile,id)).url;saved=await query(supabase.from('seminars').update(row).eq('id',id).select().single());seminars=seminars.map(s=>s.id===id?saved:s);if(currentSeminar?.id===id){currentSeminar=saved;hallVipLayout=saved.use_vip_layout!==false;}}else{saved=await query(supabase.from('seminars').insert(row).select().single());id=saved.id;if(selectedAttachmentFile){const uploaded=await uploadAttachment(selectedAttachmentFile,id);saved=await query(supabase.from('seminars').update({attachment_url:uploaded.url}).eq('id',id).select().single());}seminars=[...seminars,saved].sort((a,b)=>`${a.event_date} ${a.event_time}`.localeCompare(`${b.event_date} ${b.event_time}`));if(!currentSeminar){currentSeminar=saved;hallBookings=[];}}selectedAttachmentFile=null;renderSeminars();this.renderSeminarsList();renderAdminTable();ui.closeModal('add-seminar-modal');ui.showToast('حُفظت الندوة','success');if(isNew)supabase.functions.invoke('send-seminar-notification',{body:{seminar_id:id}}).catch(e=>console.warn('push send',e));}catch(e){ui.showToast(errText(e),'error');}},
+  async saveSeminar(){try{const titleVal=value('new-title').trim(),dateVal=value('new-date'),timeVal=value('new-time');if(!titleVal)throw new Error('يرجى إدخال عنوان الندوة');if(!dateVal||!timeVal)throw new Error('يرجى تحديد تاريخ ووقت الندوة');let id=value('edit-seminar-id'),saved,isNew=!id;let row={title:titleVal,event_date:dateVal,event_time:timeVal,location:value('new-loc')||'قاعة الندوات',speaker:value('new-speaker')||'',description:value('new-desc')||'',attachment_url:value('new-link')||null,use_vip_layout:!!$('new-use-vip')?.checked,created_by:session?.user?.id||null};if(id){delete row.created_by;if(selectedAttachmentFile)row.attachment_url=(await uploadAttachment(selectedAttachmentFile,id)).url;saved=await query(supabase.from('seminars').update(row).eq('id',id).select().single());seminars=seminars.map(s=>s.id===id?saved:s);if(currentSeminar?.id===id){currentSeminar=saved;hallVipLayout=saved.use_vip_layout!==false;}}else{saved=await query(supabase.from('seminars').insert(row).select().single());id=saved.id;if(selectedAttachmentFile){const uploaded=await uploadAttachment(selectedAttachmentFile,id);saved=await query(supabase.from('seminars').update({attachment_url:uploaded.url}).eq('id',id).select().single());}seminars=[...seminars,saved].sort((a,b)=>`${a.event_date} ${a.event_time}`.localeCompare(`${b.event_date} ${b.event_time}`));if(!currentSeminar){currentSeminar=saved;hallBookings=[];}}selectedAttachmentFile=null;renderSeminars();this.renderSeminarsList();renderAdminTable();ui.closeModal('add-seminar-modal');ui.showToast('حُفظت الندوة','success');if(isNew)supabase.functions.invoke('send-seminar-notification',{body:{seminar_id:id}}).catch(e=>console.warn('push send',e));}catch(e){ui.showToast(errText(e),'error');}},
   async deleteSeminar(id){if(!confirm('حذف الندوة وكل بياناتها؟'))return;try{await query(supabase.from('seminars').delete().eq('id',id));const wasCurrent=currentSeminar?.id===id;seminars=seminars.filter(s=>s.id!==id);if(wasCurrent){currentSeminar=seminars[0]||null;hallBookings=currentSeminar?await staffBookings(currentSeminar.id):[];}renderSeminars();this.renderSeminarsList();renderAdminTable();ui.showToast('تم الحذف','success');}catch(e){ui.showToast(errText(e),'error');}},
   openResetSystem(){if(profile?.role!=='super_admin')return ui.showToast('التصفير متاح للمشرف الرئيسي فقط','error');$('reset-confirm-text').value='';ui.openModal('reset-system-modal');},
   async confirmResetSystem(){if(value('reset-confirm-text')!=='تصفير')return ui.showToast('اكتب كلمة تصفير أولًا','warning');const button=$('reset-system-button');try{button.disabled=true;button.innerHTML='<i class="fas fa-spinner fa-spin"></i> جاري التصفير';await window.auth.manage({action:'reset_system'});seminars=[];currentSeminar=null;hallBookings=[];localStorage.removeItem('seminars-current-booking');ui.closeModal('reset-system-modal');await this.initDashboard();ui.showToast('تم تصفير النظام','success');}catch(e){ui.showToast(errText(e),'error');}finally{button.disabled=false;button.innerHTML='<i class="fas fa-trash"></i> حذف الكل';}},
